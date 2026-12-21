@@ -1,0 +1,65 @@
+# vibekit
+
+`vibekit` is a small open-source toolbox for vibration time histories. It checks a CSV before the reduction is trusted, computes a Welch ASD and RMS, and compares that ASD to a breakpoint spec. The same path runs on one file or a whole folder.
+
+This is the first slice of a structural-dynamics toolkit: repeated preliminary analysis that engineers otherwise recode for every test or lab script.
+
+## What it does
+
+- **Preflight.** Sample rate, Nyquist, NaNs, time gaps, DC offset, clipping, stuck samples, and crest factor.
+- **PSD / ASD.** Hann-window Welch density, frequency resolution, and band RMS from the spectrum.
+- **Spec compare.** Log-log interpolation of a breakpoint ASD, bin-by-bin exceedance, and measured vs spec RMS.
+- **Batch.** One summary table for every CSV in a folder, including preflight notes.
+
+CSV histories need either a `time_s` column or `--fs`. Spec files are two columns: `frequency_hz,asd`.
+
+## Setup
+
+```bash
+uv sync
+uv run vibekit --help
+```
+
+Python 3.12+ is required.
+
+## Example
+
+Regenerate the sample runs, then check, reduce, and compare:
+
+```bash
+uv run python examples/make_examples.py
+uv run vibekit check examples/runs/under_spec.csv --unit g
+uv run vibekit psd examples/runs/under_spec.csv --unit g --out /tmp/under_asd.csv
+uv run vibekit compare examples/runs/under_spec.csv --spec examples/random_spec.csv --unit g --tolerance 0.5
+uv run vibekit check examples/runs/clipped.csv --unit g --full-scale 1.5
+uv run vibekit batch examples/runs --spec examples/random_spec.csv --unit g --tolerance 0.5 --out /tmp/batch.csv
+```
+
+`compare` and `batch` exit with status 1 when a channel exceeds the spec or fails preflight. Pass `--full-scale` only when it matches that record's DAQ range. Random-vibe ASD bins scatter around the true density, so a screening compare usually needs a tolerance or an averaging choice that matches the lab procedure.
+
+## Library
+
+```python
+from vibekit import compare_to_spec, load_history, load_spec, run_preflight, welch_asd
+
+history = load_history("run.csv")
+report = run_preflight(history)
+spectrum = welch_asd(history.channels["accel_g"], history.sample_rate_hz, unit="g")
+comparison = compare_to_spec(spectrum, load_spec("spec.csv"))
+```
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+## Limits of this slice
+
+- CSV only. No UFF, UNV, or DAQ binary readers yet.
+- ASD and RMS only. No FRF, coherence, SRS, or fatigue.
+- Spec compare is a screening check, not a substitute for a qualified test procedure.
+
+## License
+
+MIT
