@@ -23,4 +23,10 @@ The frequency-band and broadband check is:
 uv run python -m proofs.bset_recovery.frequency_suite
 ```
 
-That run applies a force at the tip load point and at an interface load point from 247 Hz to 10285 Hz, then forms broadband RMS values from a flat force spectrum. Results are written to `proofs/bset_recovery/frequency_suite_results.json`.
+That run applies a force at the tip load point and at an interface load point from 247 Hz to 10285 Hz, then forms broadband RMS values from a flat force spectrum. It keeps the smallest interface-mode count that passes the band gate. Results are written to `proofs/bset_recovery/frequency_suite_results.json`.
+
+The coupling check reduces each plate on the same interface basis and then shares those interface amplitudes:
+
+```bash
+uv run python -m proofs.bset_recovery.couple
+```

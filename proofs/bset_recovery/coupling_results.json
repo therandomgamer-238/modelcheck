@@ -1,0 +1,33 @@
+{
+  "coupling": "each plate reduced on the same interface basis, then coupled by sharing those amplitudes",
+  "physical_bset": 34,
+  "reduced_interface_modes": 13,
+  "physical_craig_bampton_dof": 58,
+  "coupled_reduced_dof": 37,
+  "max_frequency_error": 0.00017779980191512672,
+  "physical_frequencies_hz": [
+    493.7592308823073,
+    2087.50933944673,
+    2131.731739550613,
+    4482.735863329916,
+    6292.202163074211,
+    6485.687837222822,
+    8015.986993178412,
+    8964.540746855242
+  ],
+  "reduced_frequencies_hz": [
+    493.75923133054175,
+    2087.5103371646596,
+    2131.7323069912704,
+    4483.192858002604,
+    6293.320915372416,
+    6486.80871284584,
+    8015.989823843156,
+    8965.407175264043
+  ],
+  "tip_displacement_relative_error": 1.0164848002560724e-07,
+  "median_bset_displacement_error": 1.5932919501724105e-06,
+  "median_nodal_force_error": 0.00013877885581379146,
+  "net_interface_force_relative_error": 2.5692511885271294e-06,
+  "recovered_bset_from_modes": 13
+}

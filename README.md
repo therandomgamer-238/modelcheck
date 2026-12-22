@@ -68,12 +68,24 @@ uv run pytest
 
 `proofs/bset_recovery` runs a separate model-reduction check. It reduces a Craig-Bampton interface and recovers the physical B-set displacement and interface force. See `proofs/bset_recovery/README.md`.
 
-The frequency-band and broadband check is `uv run python -m proofs.bset_recovery.frequency_suite`.
+The frequency-band and broadband check is `uv run python -m proofs.bset_recovery.frequency_suite`. It keeps the smallest interface-mode count that passes the band gate.
+
+Two plates can be reduced on the same interface basis and then coupled with:
+
+```bash
+uv run python -m proofs.bset_recovery.couple
+```
 
 A real Nastran Craig-Bampton delivery is in `data/craig_bampton_deliveries/pyyeti_outboard`. Read it and reduce its B-set with:
 
 ```bash
 uv run python -m proofs.real_cb_delivery.run_delivery
+```
+
+A generated high B-set delivery is written and read with:
+
+```bash
+uv run python -m proofs.high_bset_delivery.run_delivery
 ```
 
 The publishing outline and validation suite are in `docs/mode-set-tool-plan.md`.

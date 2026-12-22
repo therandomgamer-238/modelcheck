@@ -1,0 +1,636 @@
+{
+  "source": "generated from the large plate Craig-Bampton model",
+  "a_set_order": "Q-set, then B-set",
+  "bset": [
+    {
+      "grid": 25,
+      "component": 1
+    },
+    {
+      "grid": 25,
+      "component": 2
+    },
+    {
+      "grid": 74,
+      "component": 1
+    },
+    {
+      "grid": 74,
+      "component": 2
+    },
+    {
+      "grid": 123,
+      "component": 1
+    },
+    {
+      "grid": 123,
+      "component": 2
+    },
+    {
+      "grid": 172,
+      "component": 1
+    },
+    {
+      "grid": 172,
+      "component": 2
+    },
+    {
+      "grid": 221,
+      "component": 1
+    },
+    {
+      "grid": 221,
+      "component": 2
+    },
+    {
+      "grid": 270,
+      "component": 1
+    },
+    {
+      "grid": 270,
+      "component": 2
+    },
+    {
+      "grid": 319,
+      "component": 1
+    },
+    {
+      "grid": 319,
+      "component": 2
+    },
+    {
+      "grid": 368,
+      "component": 1
+    },
+    {
+      "grid": 368,
+      "component": 2
+    },
+    {
+      "grid": 417,
+      "component": 1
+    },
+    {
+      "grid": 417,
+      "component": 2
+    },
+    {
+      "grid": 466,
+      "component": 1
+    },
+    {
+      "grid": 466,
+      "component": 2
+    },
+    {
+      "grid": 515,
+      "component": 1
+    },
+    {
+      "grid": 515,
+      "component": 2
+    },
+    {
+      "grid": 564,
+      "component": 1
+    },
+    {
+      "grid": 564,
+      "component": 2
+    },
+    {
+      "grid": 613,
+      "component": 1
+    },
+    {
+      "grid": 613,
+      "component": 2
+    },
+    {
+      "grid": 662,
+      "component": 1
+    },
+    {
+      "grid": 662,
+      "component": 2
+    },
+    {
+      "grid": 711,
+      "component": 1
+    },
+    {
+      "grid": 711,
+      "component": 2
+    },
+    {
+      "grid": 760,
+      "component": 1
+    },
+    {
+      "grid": 760,
+      "component": 2
+    },
+    {
+      "grid": 809,
+      "component": 1
+    },
+    {
+      "grid": 809,
+      "component": 2
+    },
+    {
+      "grid": 858,
+      "component": 1
+    },
+    {
+      "grid": 858,
+      "component": 2
+    },
+    {
+      "grid": 907,
+      "component": 1
+    },
+    {
+      "grid": 907,
+      "component": 2
+    },
+    {
+      "grid": 956,
+      "component": 1
+    },
+    {
+      "grid": 956,
+      "component": 2
+    },
+    {
+      "grid": 1005,
+      "component": 1
+    },
+    {
+      "grid": 1005,
+      "component": 2
+    },
+    {
+      "grid": 1054,
+      "component": 1
+    },
+    {
+      "grid": 1054,
+      "component": 2
+    },
+    {
+      "grid": 1103,
+      "component": 1
+    },
+    {
+      "grid": 1103,
+      "component": 2
+    },
+    {
+      "grid": 1152,
+      "component": 1
+    },
+    {
+      "grid": 1152,
+      "component": 2
+    },
+    {
+      "grid": 1201,
+      "component": 1
+    },
+    {
+      "grid": 1201,
+      "component": 2
+    },
+    {
+      "grid": 1250,
+      "component": 1
+    },
+    {
+      "grid": 1250,
+      "component": 2
+    },
+    {
+      "grid": 1299,
+      "component": 1
+    },
+    {
+      "grid": 1299,
+      "component": 2
+    },
+    {
+      "grid": 1348,
+      "component": 1
+    },
+    {
+      "grid": 1348,
+      "component": 2
+    },
+    {
+      "grid": 1397,
+      "component": 1
+    },
+    {
+      "grid": 1397,
+      "component": 2
+    },
+    {
+      "grid": 1446,
+      "component": 1
+    },
+    {
+      "grid": 1446,
+      "component": 2
+    },
+    {
+      "grid": 1495,
+      "component": 1
+    },
+    {
+      "grid": 1495,
+      "component": 2
+    },
+    {
+      "grid": 1544,
+      "component": 1
+    },
+    {
+      "grid": 1544,
+      "component": 2
+    },
+    {
+      "grid": 1593,
+      "component": 1
+    },
+    {
+      "grid": 1593,
+      "component": 2
+    },
+    {
+      "grid": 1642,
+      "component": 1
+    },
+    {
+      "grid": 1642,
+      "component": 2
+    },
+    {
+      "grid": 1691,
+      "component": 1
+    },
+    {
+      "grid": 1691,
+      "component": 2
+    },
+    {
+      "grid": 1740,
+      "component": 1
+    },
+    {
+      "grid": 1740,
+      "component": 2
+    },
+    {
+      "grid": 1789,
+      "component": 1
+    },
+    {
+      "grid": 1789,
+      "component": 2
+    },
+    {
+      "grid": 1838,
+      "component": 1
+    },
+    {
+      "grid": 1838,
+      "component": 2
+    },
+    {
+      "grid": 1887,
+      "component": 1
+    },
+    {
+      "grid": 1887,
+      "component": 2
+    },
+    {
+      "grid": 1936,
+      "component": 1
+    },
+    {
+      "grid": 1936,
+      "component": 2
+    },
+    {
+      "grid": 1985,
+      "component": 1
+    },
+    {
+      "grid": 1985,
+      "component": 2
+    },
+    {
+      "grid": 2034,
+      "component": 1
+    },
+    {
+      "grid": 2034,
+      "component": 2
+    },
+    {
+      "grid": 2083,
+      "component": 1
+    },
+    {
+      "grid": 2083,
+      "component": 2
+    },
+    {
+      "grid": 2132,
+      "component": 1
+    },
+    {
+      "grid": 2132,
+      "component": 2
+    },
+    {
+      "grid": 2181,
+      "component": 1
+    },
+    {
+      "grid": 2181,
+      "component": 2
+    },
+    {
+      "grid": 2230,
+      "component": 1
+    },
+    {
+      "grid": 2230,
+      "component": 2
+    },
+    {
+      "grid": 2279,
+      "component": 1
+    },
+    {
+      "grid": 2279,
+      "component": 2
+    },
+    {
+      "grid": 2328,
+      "component": 1
+    },
+    {
+      "grid": 2328,
+      "component": 2
+    },
+    {
+      "grid": 2377,
+      "component": 1
+    },
+    {
+      "grid": 2377,
+      "component": 2
+    }
+  ],
+  "qset": [
+    {
+      "spoint": 100001,
+      "plate": "plate1",
+      "mode": 1
+    },
+    {
+      "spoint": 100002,
+      "plate": "plate1",
+      "mode": 2
+    },
+    {
+      "spoint": 100003,
+      "plate": "plate1",
+      "mode": 3
+    },
+    {
+      "spoint": 100004,
+      "plate": "plate1",
+      "mode": 4
+    },
+    {
+      "spoint": 100005,
+      "plate": "plate1",
+      "mode": 5
+    },
+    {
+      "spoint": 100006,
+      "plate": "plate1",
+      "mode": 6
+    },
+    {
+      "spoint": 100007,
+      "plate": "plate1",
+      "mode": 7
+    },
+    {
+      "spoint": 100008,
+      "plate": "plate1",
+      "mode": 8
+    },
+    {
+      "spoint": 100009,
+      "plate": "plate1",
+      "mode": 9
+    },
+    {
+      "spoint": 100010,
+      "plate": "plate1",
+      "mode": 10
+    },
+    {
+      "spoint": 100011,
+      "plate": "plate1",
+      "mode": 11
+    },
+    {
+      "spoint": 100012,
+      "plate": "plate1",
+      "mode": 12
+    },
+    {
+      "spoint": 100013,
+      "plate": "plate2",
+      "mode": 1
+    },
+    {
+      "spoint": 100014,
+      "plate": "plate2",
+      "mode": 2
+    },
+    {
+      "spoint": 100015,
+      "plate": "plate2",
+      "mode": 3
+    },
+    {
+      "spoint": 100016,
+      "plate": "plate2",
+      "mode": 4
+    },
+    {
+      "spoint": 100017,
+      "plate": "plate2",
+      "mode": 5
+    },
+    {
+      "spoint": 100018,
+      "plate": "plate2",
+      "mode": 6
+    },
+    {
+      "spoint": 100019,
+      "plate": "plate2",
+      "mode": 7
+    },
+    {
+      "spoint": 100020,
+      "plate": "plate2",
+      "mode": 8
+    },
+    {
+      "spoint": 100021,
+      "plate": "plate2",
+      "mode": 9
+    },
+    {
+      "spoint": 100022,
+      "plate": "plate2",
+      "mode": 10
+    },
+    {
+      "spoint": 100023,
+      "plate": "plate2",
+      "mode": 11
+    },
+    {
+      "spoint": 100024,
+      "plate": "plate2",
+      "mode": 12
+    }
+  ],
+  "load_points": [
+    {
+      "name": "tip",
+      "grid": 1225,
+      "component": 2,
+      "where": "omitted interior degree of freedom",
+      "free_dof": 2399
+    },
+    {
+      "name": "interface",
+      "grid": 1201,
+      "component": 2,
+      "where": "B-set degree of freedom",
+      "free_dof": 2351
+    }
+  ],
+  "bset_indices": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

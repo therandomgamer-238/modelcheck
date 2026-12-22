@@ -19,8 +19,10 @@ A load point is a grid and component where a force may be applied, including an 
 | Check | Model | Result |
 | --- | --- | --- |
 | Single-frequency recovery | Plate proof, 34 and 98 B-set degrees of freedom | 9 interface modes held frequency, tip response, B-set displacement, and interface force |
-| Frequency band and broadband force | Plate proof, 247 to 10285 Hz | Tip load stayed close. A force on the interface grid did not: displacement FRF RMS error 12.4 percent with 9 interface modes |
+| Frequency band and broadband force | Plate proof, 247 to 10285 Hz | 9 interface modes failed the interface-load gate. 13 modes passed: interface-load displacement FRF RMS error 4.6 percent |
+| Reduced B-set coupling | Two plates, same 13 interface modes | Coupled size 37 against 58. Frequency error 0.018 percent. Net interface-force error 0.0003 percent |
 | Real OP4 delivery | pyYeti outboard, Nastran 2020 | OP4, grids, B-set, Q-set, and recovery tables read. 6 interface modes held the band through 50 Hz |
+| High B-set delivery | Generated plate OP4, 98 B-set degrees of freedom | OP4 and identities read back. 17 interface modes were required for the interface-load band gate |
 
 The real delivery is in `data/craig_bampton_deliveries/pyyeti_outboard`. Its B-set has 24 degrees of freedom, so it checks the delivery path. It does not check high B-set scaling.
 
@@ -35,7 +37,7 @@ Each case keeps the Craig-Bampton model as the reference.
 5. **Recovery.** Physical B-set displacement, and force from the delivered load transformation or from the component residual.
 6. **Baselines.** Rigid interface and a low-order polynomial interface, so a small coordinate count is not accepted by itself.
 
-The plate interface-load case stays open until the band error is brought down, either with more interface modes or with a stated frequency cutoff.
+The interface-mode count is the smallest count that passes the band gate. On the 34 degree-of-freedom plate B-set that count is 13. On the 98 degree-of-freedom plate B-set that count is 17.
 
 ## Package outline
 
@@ -49,9 +51,9 @@ Nastran remains the usual way to create the Craig-Bampton delivery. This tool st
 
 ## Publishing sequence
 
-1. Keep the plate proof and the real delivery as regression cases.
-2. Close the plate interface-load band error.
-3. Add one high B-set delivery. NASA ShockSat is a public finite-element model, but no public OP4 was found, and this environment has no Nastran. A generator is still needed for that case.
+1. Keep the plate proof, the coupling check, and the real delivery as regression cases.
+2. The plate interface-load band gate is closed by selecting the interface-mode count from that gate.
+3. A generated 98 degree-of-freedom B-set OP4 checks the high B-set delivery path. An external Nastran model with a high B-set is still missing. NASA ShockSat is public, but no public OP4 was found, and this environment has no Nastran.
 4. Package the reader, reducer, recovery, and checker separately from the vibration time-history tools.
 5. Publish with the method note, the suite results, and the delivery license notices.
 
@@ -61,4 +63,6 @@ Nastran remains the usual way to create the Craig-Bampton delivery. This tool st
 uv sync
 uv run python -m proofs.bset_recovery.frequency_suite
 uv run python -m proofs.real_cb_delivery.run_delivery
+uv run python -m proofs.bset_recovery.couple
+uv run python -m proofs.high_bset_delivery.run_delivery
 ```

@@ -1,0 +1,93 @@
+{
+  "delivery": "data/craig_bampton_deliveries/plate_large_bset",
+  "bset_count": 98,
+  "qset_count": 24,
+  "bset_first": {
+    "grid": 25,
+    "component": 1
+  },
+  "bset_last": {
+    "grid": 2377,
+    "component": 2
+  },
+  "qset_first": {
+    "spoint": 100001,
+    "plate": "plate1",
+    "mode": 1
+  },
+  "qset_last": {
+    "spoint": 100024,
+    "plate": "plate2",
+    "mode": 12
+  },
+  "load_points": [
+    {
+      "name": "tip",
+      "grid": 1225,
+      "component": 2,
+      "where": "omitted interior degree of freedom"
+    },
+    {
+      "name": "interface",
+      "grid": 1201,
+      "component": 2,
+      "where": "B-set degree of freedom"
+    }
+  ],
+  "craig_bampton_dof": 122,
+  "reduced_interface_modes": 17,
+  "reduced_dof": 41,
+  "max_frequency_error": 9.954129242930877e-05,
+  "delivered_frequencies_hz": [
+    493.465876133275,
+    2085.4683853625097,
+    2131.5490575333706,
+    4477.682750532149,
+    6291.156059401982,
+    6477.535621398486,
+    8003.637724225981,
+    8953.814258350014
+  ],
+  "reduced_frequencies_hz": [
+    493.4658764063457,
+    2085.468936605768,
+    2131.5493636208407,
+    4477.945135446229,
+    6291.7685663495,
+    6478.180403665997,
+    8003.639112987521,
+    8954.314197977697
+  ],
+  "recovered_bset_norm": 3.421657322987052,
+  "band": {
+    "band_hz": [
+      246.7320453975206,
+      10271.806408449414
+    ],
+    "cases": [
+      {
+        "load_point": {
+          "name": "tip",
+          "grid": 1225,
+          "component": 2,
+          "where": "omitted interior degree of freedom"
+        },
+        "displacement_frf_rms_error": 0.0005190237866872201,
+        "median_nodal_force_error": 0.00025874972193711,
+        "broadband_nodal_force_rms_error": 7.900040444222218e-05
+      },
+      {
+        "load_point": {
+          "name": "interface",
+          "grid": 1201,
+          "component": 2,
+          "where": "B-set degree of freedom"
+        },
+        "displacement_frf_rms_error": 0.02901596480766496,
+        "median_nodal_force_error": 0.09989590895167376,
+        "broadband_nodal_force_rms_error": 0.004596938015635833
+      }
+    ]
+  },
+  "limit": "This OP4 was generated from the plate model. It checks a high B-set delivery path. It is not an external Nastran model."
+}

@@ -14,13 +14,23 @@ from proofs.bset_recovery.reduce import (
     characteristic_constraint_basis,
     expand_reduced_state,
     harmonic_response,
+    modal_solution,
     net_interface_force,
+    pair_modes,
     recover_interface_force,
     reduce_with_basis,
     sparse_modal_solution,
 )
 
 OUT = Path(__file__).resolve().parent / "frequency_suite_results.json"
+GATE = {
+    "max_frequency_error": 0.01,
+    "min_mac": 0.95,
+    "displacement_frf_rms_error": 0.05,
+    "median_nodal_force_error": 0.10,
+    "median_net_force_error": 0.05,
+    "broadband_rms_error": 0.05,
+}
 
 
 def _response(model, cb, reduced, load_point: dict, omega: float, alpha: float) -> dict:
@@ -106,33 +116,102 @@ def sweep_load_point(model, cb, reduced, load_point: dict, freq_hz: np.ndarray, 
     }
 
 
+def _strip_curves(case: dict) -> dict:
+    return {
+        k: v
+        for k, v in case.items()
+        if k not in {"frequency_hz", "displacement_magnitude_cb", "displacement_magnitude_reduced"}
+    }
+
+
+def evaluate_mode_count(model, cb, identity, full_freq, full_modes, freq_hz, alpha, n_keep: int) -> dict:
+    reduced = reduce_with_basis(
+        cb,
+        characteristic_constraint_basis(cb, n_keep),
+        f"characteristic constraint, {n_keep} modes",
+    )
+    reduced_freq, reduced_modes = modal_solution(reduced.mass, reduced.stiffness, 8)
+    physical = reduced.transform @ reduced_modes
+    macs, pairing = pair_modes(full_modes, physical, 8)
+    frequency_error = np.abs(reduced_freq[pairing] - full_freq) / full_freq
+    cases = [sweep_load_point(model, cb, reduced, point, freq_hz, alpha) for point in identity["load_points"]]
+    passes = bool(
+        float(np.max(frequency_error)) <= GATE["max_frequency_error"]
+        and float(np.min(macs)) >= GATE["min_mac"]
+        and all(case["displacement_frf_rms_error"] <= GATE["displacement_frf_rms_error"] for case in cases)
+        and all(case["median_nodal_force_error"] <= GATE["median_nodal_force_error"] for case in cases)
+        and all(case["median_net_force_error"] <= GATE["median_net_force_error"] for case in cases)
+        and all(
+            case["broadband"][key] <= GATE["broadband_rms_error"]
+            for case in cases
+            for key in ("displacement_rms_error", "nodal_force_rms_error", "net_force_rms_error")
+        )
+    )
+    return {
+        "reduced_interface_modes": n_keep,
+        "reduced_dof": reduced.ndof,
+        "max_frequency_error": float(np.max(frequency_error)),
+        "min_mac": float(np.min(macs)),
+        "passes_gate": passes,
+        "cases": cases,
+    }
+
+
 def main() -> None:
     model = build_two_plate_model()
     cb = build_craig_bampton(model, 12)
-    reduced = reduce_with_basis(cb, characteristic_constraint_basis(cb, 9), "characteristic constraint, 9 modes")
     identity = build_identity(model, cb)
-    full_freq, _ = sparse_modal_solution(model.mass, model.stiffness, 8)
+    full_freq, full_modes = sparse_modal_solution(model.mass, model.stiffness, 8)
     alpha = 2.0 * 0.01 * (2.0 * np.pi * float(full_freq[0]))
     freq_hz = np.linspace(0.5 * float(full_freq[0]), 1.15 * float(full_freq[7]), 120)
-    cases = [sweep_load_point(model, cb, reduced, point, freq_hz, alpha) for point in identity["load_points"]]
+
+    study = []
+    selected = None
+    for n_keep in range(9, cb.n_interface + 1):
+        evaluated = evaluate_mode_count(model, cb, identity, full_freq, full_modes, freq_hz, alpha, n_keep)
+        study.append(
+            {
+                "reduced_interface_modes": n_keep,
+                "reduced_dof": evaluated["reduced_dof"],
+                "max_frequency_error": evaluated["max_frequency_error"],
+                "min_mac": evaluated["min_mac"],
+                "passes_gate": evaluated["passes_gate"],
+                "tip_frf_rms_error": evaluated["cases"][0]["displacement_frf_rms_error"],
+                "interface_frf_rms_error": evaluated["cases"][1]["displacement_frf_rms_error"],
+            }
+        )
+        if evaluated["passes_gate"]:
+            selected = evaluated
+            break
+    if selected is None:
+        raise RuntimeError("no interface-mode count passed the frequency-band gate")
+
+    baseline = evaluate_mode_count(model, cb, identity, full_freq, full_modes, freq_hz, alpha, 9)
     result = {
         "band_hz": [float(freq_hz[0]), float(freq_hz[-1])],
-        "reduced_interface_modes": 9,
-        "cases": [
-            {k: v for k, v in case.items() if k not in {"frequency_hz", "displacement_magnitude_cb", "displacement_magnitude_reduced"}}
-            for case in cases
-        ],
+        "gate": GATE,
+        "starting_interface_modes": 9,
+        "starting_passes_gate": baseline["passes_gate"],
+        "reduced_interface_modes": selected["reduced_interface_modes"],
+        "reduced_dof": selected["reduced_dof"],
+        "max_frequency_error": selected["max_frequency_error"],
+        "min_mac": selected["min_mac"],
+        "passes_gate": selected["passes_gate"],
+        "study": study,
+        "cases": [_strip_curves(case) for case in selected["cases"]],
+        "starting_cases": [_strip_curves(case) for case in baseline["cases"]],
         "curves": {
             case["load_point"]["name"]: {
                 "frequency_hz": case["frequency_hz"],
                 "displacement_magnitude_cb": case["displacement_magnitude_cb"],
                 "displacement_magnitude_reduced": case["displacement_magnitude_reduced"],
             }
-            for case in cases
+            for case in selected["cases"]
         },
     }
     OUT.write_text(json.dumps(result, indent=2))
-    print(json.dumps({k: result[k] for k in ("band_hz", "reduced_interface_modes", "cases")}, indent=2))
+    summary = {k: result[k] for k in result if k not in {"curves", "study"}}
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
