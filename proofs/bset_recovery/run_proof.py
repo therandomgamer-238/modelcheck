@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from pathlib import Path
@@ -144,8 +145,8 @@ def _evaluate_reduced(
     return metrics
 
 
-def main() -> None:
-    model = build_two_plate_model()
+def main(ny: int = 16, nx_half: int = 24, out: Path = OUT) -> None:
+    model = build_two_plate_model(ny=ny, nx_half=nx_half)
     t0 = time.perf_counter()
     full_freq, full_modes = sparse_modal_solution(model.mass, model.stiffness, N_COMPARE + 4)
     full_modal_s = time.perf_counter() - t0
@@ -314,7 +315,7 @@ def main() -> None:
         "craig_bampton_tip_frf_mag": np.abs(cb_tip).tolist(),
         "case_tip_frf_mag": {case["name"]: np.hypot(case["tip_frf_real"], case["tip_frf_imag"]).tolist() for case in cases},
     }
-    OUT.write_text(json.dumps(result, indent=2))
+    out.write_text(json.dumps(result, indent=2))
     print(json.dumps({k: result[k] for k in ("model", "timing_s", "craig_bampton", "selected", "gate_passed")}, indent=2))
     for case in result["cases"]:
         print(
@@ -336,4 +337,9 @@ def sparse_solve(matrix, rhs):
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Run the B-set reduction and recovery proof.")
+    parser.add_argument("--ny", type=int, default=16, help="Elements across the plate height.")
+    parser.add_argument("--nx-half", type=int, default=24, help="Elements along each plate.")
+    parser.add_argument("--out", type=Path, default=OUT, help="Where to write the metrics.")
+    args = parser.parse_args()
+    main(ny=args.ny, nx_half=args.nx_half, out=args.out)
