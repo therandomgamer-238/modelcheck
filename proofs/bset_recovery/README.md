@@ -1,0 +1,18 @@
+# B-set reduction and recovery proof
+
+This proof asks whether a Craig-Bampton B-set can be reduced with characteristic constraint modes while physical interface displacement and interface force stay recoverable.
+
+The model is two plane-stress plates, clamped at one end, sharing a vertical interface. The run compares plain Craig-Bampton, a rigid interface, a polynomial interface, and characteristic-constraint reductions with several mode counts.
+
+Recovery path:
+
+1. Solve in the reduced coordinates.
+2. Expand the interface-mode amplitudes back to the physical B-set.
+3. Recover interior displacement with the Craig-Bampton output transformation.
+4. Recover the plate-1 interface force with the load transformation matrix built from the plate-1 mass and stiffness rows and the Craig-Bampton basis.
+
+```bash
+uv run python -m proofs.bset_recovery.run_proof
+```
+
+The metrics are written to `proofs/bset_recovery/results.json`.

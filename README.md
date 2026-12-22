@@ -60,6 +60,10 @@ uv run pytest
 - ASD and RMS only. No FRF, coherence, SRS, or fatigue.
 - Spec compare is a screening check, not a substitute for a qualified test procedure.
 
+## B-set recovery proof
+
+`proofs/bset_recovery` runs a separate model-reduction check. It reduces a Craig-Bampton interface and recovers the physical B-set displacement and interface force. See `proofs/bset_recovery/README.md`.
+
 ## License
 
 MIT
