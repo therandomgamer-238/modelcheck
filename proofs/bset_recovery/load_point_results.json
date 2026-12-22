@@ -1,0 +1,63 @@
+{
+  "meaning": "Load points are grid and component locations where a force may be applied.",
+  "bset_count": 34,
+  "qset_count": 24,
+  "bset_first": {
+    "grid": 25,
+    "component": 1
+  },
+  "bset_last": {
+    "grid": 809,
+    "component": 2
+  },
+  "qset_first": {
+    "spoint": 100001,
+    "plate": "plate1",
+    "mode": 1
+  },
+  "qset_last": {
+    "spoint": 100024,
+    "plate": "plate2",
+    "mode": 12
+  },
+  "reduced_interface_modes": 9,
+  "frequency_hz": 493.75748927517213,
+  "cases": [
+    {
+      "load_point": {
+        "name": "tip",
+        "grid": 441,
+        "component": 2,
+        "where": "omitted interior degree of freedom"
+      },
+      "craig_bampton_displacement": {
+        "real": 9.786748589156009e-09,
+        "imag": -7.90276581106978e-06
+      },
+      "reduced_displacement": {
+        "real": 9.788171054909951e-09,
+        "imag": -7.90276443889706e-06
+      },
+      "displacement_relative_error": 2.5009298243173317e-07,
+      "interface_force_relative_error": 9.718520798652941e-06
+    },
+    {
+      "load_point": {
+        "name": "interface",
+        "grid": 417,
+        "component": 2,
+        "where": "B-set degree of freedom"
+      },
+      "craig_bampton_displacement": {
+        "real": 7.482869763161766e-09,
+        "imag": -1.1108183473783874e-06
+      },
+      "reduced_displacement": {
+        "real": 6.258893172921692e-09,
+        "imag": -1.1108093297879413e-06
+      },
+      "displacement_relative_error": 0.0011018741633928393,
+      "interface_force_relative_error": 0.0008202648636180048
+    }
+  ]
+}
