@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+\setstretch{1.08}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Reducing the Craig--Bampton Boundary Set\\
+\large A lesson for coupled loads analysis}
+\author{Model-reduction notes}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Craig--Bampton model is the usual spacecraft model in a coupled loads analysis. It keeps every retained boundary degree of freedom, called the B-set, so the spacecraft can be attached to the launch vehicle at those physical coordinates. When the interface mesh is fine, that B-set can stay large after the interior of the model has already been reduced. This note explains a second reduction of that B-set. The physical boundary motion is replaced by a smaller set of interface modes, the coupled solve is done in those coordinates, and the physical boundary displacement and interface force are recovered afterward. The recovery step is the part that matters for coupled loads work: net interface force, center-of-gravity acceleration, and nodal interface force have to remain available. A small two-plate check is included. It shows that the method can cut the interface and still recover those quantities, and it also shows what that check does not yet prove for a flight coupled loads analysis.
+\end{abstract}
+
+\section{What a coupled loads analysis needs from the model}
+
+A coupled loads analysis joins a spacecraft model to a launch vehicle model and computes the loads that cross the interface. The spacecraft is rarely delivered as a full finite element model. It is delivered as a reduced model, almost always a Craig--Bampton model, together with recovery matrices.
+
+The reduced model has to do two jobs.
+
+\begin{enumerate}
+\item It has to be small enough to couple and solve, often for many load cases.
+\item It has to give back the physical quantities the loads assessment uses: interface forces, interface accelerations, and, through a load transformation matrix, internal accelerations, stresses, or member forces.
+\end{enumerate}
+
+The second job is easy to lose if the reduction is treated as a way to make matrices smaller and nothing else. A coupled loads model that cannot recover the interface force is not a smaller version of the original model. It is a different model.
+
+This note is about one specific way to make the model smaller: reduce the boundary set after the Craig--Bampton model already exists. The interior reduction is assumed to be done. The question is what to do when the remaining boundary set is still too large.
+
+\section{What the Craig--Bampton model keeps}
+
+Start with the finite element equations of one component,
+\begin{equation}
+\mathbf{M}\ddot{\mathbf{u}} + \mathbf{K}\mathbf{u} = \mathbf{f}.
+\end{equation}
+Partition the degrees of freedom into an interior set and a boundary set. In Nastran language the retained boundary set is the B-set. Those are the degrees of freedom that will be connected to the rest of the assembly, loaded, or recovered.
+
+The Craig--Bampton reduction keeps two kinds of shapes~\cite{craig1968}.
+
+\begin{itemize}
+\item \textbf{Fixed-interface modes.} These are vibration modes of the component with every B-set degree of freedom held fixed. Only a truncated set is kept, usually modes up to about 1.5 to 2 times the highest frequency of interest.
+\item \textbf{Constraint modes.} For each B-set degree of freedom, one constraint mode is the static deformation caused by moving that degree of freedom by one unit while holding the other B-set degrees of freedom fixed.
+\end{itemize}
+
+The physical displacement is approximated by
+\begin{equation}
+\mathbf{u}
+\approx
+\begin{bmatrix}
+\boldsymbol{\Phi} & \boldsymbol{\Psi} \\
+\mathbf{0} & \mathbf{I}
+\end{bmatrix}
+\begin{Bmatrix}
+\mathbf{q} \\
+\mathbf{u}_b
+\end{Bmatrix},
+\label{eq:cb}
+\end{equation}
+where \(\mathbf{q}\) holds the amplitudes of the retained fixed-interface modes and \(\mathbf{u}_b\) holds the physical B-set displacements. The identity block is the reason the method is convenient. The reduced coordinates include the physical boundary motion, so two Craig--Bampton models can be joined by setting their B-set displacements equal.
+
+The reduced mass and stiffness are the original matrices projected onto that basis. After the projection, the B-set coordinates are still physical displacements. That is useful, and it is also the size problem. There is one constraint mode for every retained boundary degree of freedom. A fine mesh on a bolted ring, a payload adapter, or a distributed joint can leave hundreds or thousands of B-set degrees of freedom in a model whose interior has already been reduced to a few dozen modes.
+
+\section{Why a large B-set is expensive}
+
+In the coupled solve, the unknown vector contains the launch vehicle coordinates, the spacecraft fixed-interface modal coordinates, and the B-set coordinates. If the B-set is large, three costs grow with it.
+
+\begin{itemize}
+\item The coupled matrices are larger, and the interface partition is dense even when the parent finite element matrices were sparse.
+\item Every constraint mode is a static shape. Those shapes are local, and they bring high-frequency content into the reduced model.
+\item Recovery matrices grow with the B-set. A nodal interface-force recovery has one row per B-set degree of freedom and one column per Craig--Bampton coordinate.
+\end{itemize}
+
+A common practical response is to avoid the large B-set in the first place. The interface is tied to a few grids with rigid elements, and the delivered model keeps six degrees of freedom at each attachment. That is often the right model for a compact bolted joint. It is a poor model when the interface itself is flexible, because the rigid tie removes the deformation the joint can actually have.
+
+The method in this note keeps the flexible interface, then represents its motion with fewer coordinates than the physical B-set.
+
+\section{The second reduction}
+
+\subsection{The idea}
+
+After the Craig--Bampton model is assembled, the B-set displacement is still a vector of physical motions, one entry per retained boundary degree of freedom. Those motions are not independent in the frequency range of interest. A flange does not usually need a separate coordinate for every node in order to carry the interface motion that the low-frequency modes actually use.
+
+The second reduction writes the B-set displacement as a combination of a smaller set of interface shapes,
+\begin{equation}
+\mathbf{u}_b \approx \boldsymbol{\Phi}_b \mathbf{q}_b.
+\label{eq:expand}
+\end{equation}
+The columns of \(\boldsymbol{\Phi}_b\) are the retained interface shapes. The vector \(\mathbf{q}_b\) holds their amplitudes. The Craig--Bampton coordinates
+\begin{equation}
+\mathbf{q}_{\mathrm{CB}}
+=
+\begin{Bmatrix}
+\mathbf{q} \\
+\mathbf{u}_b
+\end{Bmatrix}
+\end{equation}
+are then replaced by the smaller set
+\begin{equation}
+\mathbf{q}_{\mathrm{red}}
+=
+\begin{Bmatrix}
+\mathbf{q} \\
+\mathbf{q}_b
+\end{Bmatrix}.
+\end{equation}
+The fixed-interface modal coordinates are left alone. Only the B-set is reduced.
+
+\subsection{Where the interface shapes come from}
+
+The shapes used here are characteristic constraint modes~\cite{castanier2001,krattiger2018}. The construction is a second eigenvalue problem, this time on the boundary partition of the assembled Craig--Bampton model.
+
+Let \(\mathbf{M}_{\mathrm{CB}}\) and \(\mathbf{K}_{\mathrm{CB}}\) be the Craig--Bampton mass and stiffness, ordered with the fixed-interface modal coordinates first and the physical B-set last. Extract the B-set blocks \(\mathbf{M}_{bb}\) and \(\mathbf{K}_{bb}\). Those blocks are the mass and stiffness of the assembly after the interior has been condensed onto the boundary. They are not the raw finite element boundary blocks.
+
+Solve
+\begin{equation}
+\mathbf{K}_{bb}\boldsymbol{\phi}_b
+=
+\omega_b^2 \mathbf{M}_{bb}\boldsymbol{\phi}_b.
+\label{eq:cc}
+\end{equation}
+The eigenvectors \(\boldsymbol{\phi}_b\) are the characteristic constraint modes. Each one is a pattern of boundary motion. The corresponding shape of the whole Craig--Bampton model is that boundary pattern together with the interior motion the constraint modes produce from it.
+
+Keep the lowest modes, the ones whose frequencies \(\omega_b\) lie below a chosen cutoff, and place them in \(\boldsymbol{\Phi}_b\). The higher interface modes are discarded. Equation~\eqref{eq:expand} is then an approximation, in the same sense that truncating fixed-interface modes is an approximation.
+
+Two features of equation~\eqref{eq:cc} matter in practice.
+
+First, the eigenvalue problem is small. Its size is the B-set size, not the full finite element size. The expensive work is building the Craig--Bampton model, which a coupled loads process already does.
+
+Second, the modes belong to the assembled interface. \(\mathbf{M}_{bb}\) and \(\mathbf{K}_{bb}\) come from the coupled Craig--Bampton model, not from the spacecraft alone. In the numerical check later in this note, the two plates were assembled before these modes were computed. That is the system-level form of the method. A set of interface modes computed from the spacecraft Craig--Bampton model alone is a different approximation. It can be delivered before the launch vehicle is known, but it does not see the stiffness and mass on the other side of the joint. For a coupled loads analysis, that distinction has to be decided on purpose. It should not be left implicit.
+
+\subsection{The reduced coupled model}
+
+The transformation from reduced coordinates back to Craig--Bampton coordinates is
+\begin{equation}
+\mathbf{q}_{\mathrm{CB}}
+=
+\begin{bmatrix}
+\mathbf{I} & \mathbf{0} \\
+\mathbf{0} & \boldsymbol{\Phi}_b
+\end{bmatrix}
+\mathbf{q}_{\mathrm{red}}
+=
+\mathbf{T}_b \mathbf{q}_{\mathrm{red}}.
+\label{eq:tb}
+\end{equation}
+The reduced mass and stiffness are
+\begin{equation}
+\mathbf{M}_{\mathrm{red}} = \mathbf{T}_b^{\mathsf{T}} \mathbf{M}_{\mathrm{CB}} \mathbf{T}_b,
+\qquad
+\mathbf{K}_{\mathrm{red}} = \mathbf{T}_b^{\mathsf{T}} \mathbf{K}_{\mathrm{CB}} \mathbf{T}_b.
+\end{equation}
+The coupled loads solve, if it is done with this reduced model, is done in \(\mathbf{q}_{\mathrm{red}}\). The physical B-set is no longer a set of unknowns. It is a recovered output.
+
+That last sentence is the change a coupled loads workflow has to absorb. Today the launch vehicle and the spacecraft meet at physical boundary degrees of freedom. After this reduction they meet at interface-mode amplitudes. Both sides of the interface have to use the same \(\boldsymbol{\Phi}_b\). A launch vehicle model that still expects the physical B-set cannot be bolted directly to a spacecraft model whose boundary coordinates have been replaced by \(\mathbf{q}_b\).
+
+\section{Recovering the physical boundary quantities}
+
+Reducing the B-set is allowed only if the physical quantities can be rebuilt. The rebuild has two steps. First expand the reduced solution back to Craig--Bampton coordinates. Then apply the same recovery that the unreduced Craig--Bampton model already uses.
+
+\subsection{Boundary displacement}
+
+If the coupled solve returns \(\mathbf{q}_{\mathrm{red}}\), the physical B-set displacement is
+\begin{equation}
+\mathbf{u}_b = \boldsymbol{\Phi}_b \mathbf{q}_b.
+\end{equation}
+The fixed-interface modal coordinates are unchanged. Together they form \(\mathbf{q}_{\mathrm{CB}}\). Any Craig--Bampton output transformation can then be applied to \(\mathbf{q}_{\mathrm{CB}}\).
+
+An output transformation matrix maps the reduced coordinates to a physical response: displacement, velocity, acceleration, strain, or stress. For the Craig--Bampton model, the displacement transformation is the basis in equation~\eqref{eq:cb}. After the B-set reduction, the displacement transformation is that basis multiplied by \(\mathbf{T}_b\). The rows are still physical degrees of freedom. The columns are the reduced coordinates.
+
+The recovered B-set displacement is approximate whenever interface modes have been discarded. That error has to be checked. A small error in boundary displacement can become a larger error in interface force, because force recovery passes the motion through the stiffness.
+
+\subsection{Interface force}
+
+The interface force is not the residual of the assembled equations at the B-set. In the assembled model, the two sides of the joint are already connected, and that residual is the external load applied at the interface. For an unloaded interface it is zero. The force carried across the cut is the residual of one side only.
+
+For the component on one side of the joint, the physical B-set force is
+\begin{equation}
+\mathbf{f}_b
+=
+\mathbf{M}_{b,:}\ddot{\mathbf{u}}
++
+\mathbf{K}_{b,:}\mathbf{u},
+\label{eq:force}
+\end{equation}
+where \(\mathbf{M}_{b,:}\) and \(\mathbf{K}_{b,:}\) are the B-set rows of that component's mass and stiffness, and \(\mathbf{u}\) is that component's displacement. Damping can be added to the same residual when the coupled loads model includes it. The numerical check in this note recovered the undamped residual, and the reference force was computed the same way.
+
+Because the component displacement is \(\mathbf{u} = \mathbf{T}_{\mathrm{CB}}\mathbf{q}_{\mathrm{CB}}\), equation~\eqref{eq:force} can be written as a load transformation matrix acting on the Craig--Bampton coordinates,
+\begin{equation}
+\mathbf{f}_b
+=
+\mathbf{L}_a \ddot{\mathbf{q}}_{\mathrm{CB}}
++
+\mathbf{L}_d \mathbf{q}_{\mathrm{CB}}.
+\label{eq:ltm}
+\end{equation}
+The acceleration matrix \(\mathbf{L}_a\) is the B-set rows of the component mass times the Craig--Bampton basis. The displacement matrix \(\mathbf{L}_d\) is the B-set rows of the component stiffness times the same basis. This is the acceleration form of the recovery. It uses the reduced accelerations directly. Recovering force from truncated displacements alone is a weaker calculation: a small displacement error, passed through the stiffness, can produce a large force error~\cite{mcghee1992}.
+
+After the B-set reduction, the same matrices are reused. Expand \(\mathbf{q}_{\mathrm{red}}\) to \(\mathbf{q}_{\mathrm{CB}}\) with equation~\eqref{eq:tb}, expand the accelerations the same way, and apply equation~\eqref{eq:ltm}. The load transformation matrix for the reduced model is the Craig--Bampton load transformation matrix multiplied by \(\mathbf{T}_b\).
+
+The generalized force that appears in the reduced equations is not this physical force. The reduced boundary equation sees the physical force projected onto the retained interface modes, \(\boldsymbol{\Phi}_b^{\mathsf{T}}\mathbf{f}_b\). That projection is enough to advance the reduced solution. It is not the nodal force distribution, and it is not a substitute for the recovered B-set force.
+
+\subsection{What a coupled loads assessment usually asks for}
+
+A coupled loads assessment often wants resultants rather than every nodal force: the net force and moment at the interface, and the spacecraft center-of-gravity acceleration. Those are linear combinations of the nodal B-set forces. Once \(\mathbf{f}_b\) has been recovered, the net force, the net moment, and the center-of-gravity acceleration follow by the same rigid-body summation used for an ordinary Craig--Bampton model.
+
+Net force can look acceptable while the nodal distribution is still wrong. The check has to look at both. A net-force comparison alone will not show that the load has moved from one side of the interface to the other.
+
+\section{How this would sit in a coupled loads workflow}
+
+A usable workflow has to keep the delivered quantities physical, even if the solve is not.
+
+\begin{enumerate}
+\item Build or receive the Craig--Bampton models with the physical B-set, and check them in the usual way: rigid-body mass, free-free frequencies, and fixed-interface frequencies.
+\item Assemble the coupled model, including the launch vehicle interface partition.
+\item Compute the characteristic constraint modes from the assembled B-set blocks, and choose how many to keep.
+\item Project the coupled mass, stiffness, damping, and load matrices onto the reduced coordinates.
+\item Solve the coupled problem in the reduced coordinates.
+\item Expand the solution back to the physical B-set.
+\item Apply the existing recovery: physical boundary displacement, nodal interface force, net interface force, and center-of-gravity acceleration.
+\item Compare those recovered quantities with the unreduced Craig--Bampton coupled solution on the same load case, before the reduced model is used for a loads cycle.
+\end{enumerate}
+
+Two delivery choices follow from this sequence.
+
+If the interface modes are computed after the launch vehicle is known, the reduced spacecraft model is tied to that launch vehicle interface. It is a coupled-analysis model, not a general spacecraft deliverable. That is acceptable inside one coupled loads campaign. It is not the same thing as a Craig--Bampton model that any launch vehicle can attach to.
+
+If the interface modes are computed from the spacecraft alone, the spacecraft model can be reduced before coupling. The coupled analysis then has to project the launch vehicle interface onto those same modes. The accuracy of that choice has to be shown against the assembled-interface modes. The numerical check in this note did not test the spacecraft-only choice.
+
+There is also a mixed option. Keep a physical B-set at the degrees of freedom where a sensor, a discrete bolt, or a nonlinear joint needs a physical coordinate, and reduce only the rest of the interface. That option matters when a coupled loads model has both a fine flexible interface and a few attachment grids that the rest of the process already names.
+
+\section{A numerical check}
+
+The check used two plane-stress plates in series. The left end was clamped. The plates shared a vertical interface with 17 nodes and 34 degrees of freedom. The full model had 1{,}632 degrees of freedom. Each plate was reduced with Craig--Bampton, keeping 12 fixed-interface modes, and the two reduced plates were assembled on the shared B-set. That Craig--Bampton assembly had 58 degrees of freedom: 24 fixed-interface modes and 34 B-set displacements.
+
+The assembled B-set was then reduced three ways.
+
+\begin{itemize}
+\item A rigid interface: two translations and one rotation, 3 coordinates.
+\item A polynomial interface: the rigid motions plus a few low-order deformation shapes, 6 coordinates.
+\item Characteristic constraint modes, with 3, 6, 9, 12, 18, 24, and all 34 modes kept.
+\end{itemize}
+
+The comparison covered the first eight modes of the full model, a harmonic tip-force sweep, and recovery of the physical B-set displacement and the plate-1 interface force. The force was recovered with the load transformation matrix after the reduced solution had been expanded back to the physical B-set.
+
+The acceptance limits used for this check were: maximum frequency error of 1 percent, minimum modal assurance criterion of 0.95, tip frequency-response error of 5 percent relative to the Craig--Bampton response, median B-set displacement error of 5 percent, median nodal interface-force error of 10 percent, and median net interface-force error of 5 percent. The modal assurance criterion is a number between 0 and 1 that measures how closely two mode shapes match. A value near 1 means the shapes are essentially the same.
+
+\begin{table}[ht]
+\centering
+\caption{Interface-reduction results for the two-plate model. Frequency error is the maximum error over the first eight modes, relative to the full model. Force and displacement errors are median relative errors against the full model. Tip response is the frequency-response error relative to the Craig--Bampton tip response.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Case & DOF & Freq.\ error & B-set disp. & Nodal force & Net force & Tip response \\
+\midrule
+Craig--Bampton & 58 & 0.514\% & 0.113\% & 0.170\% & 0.109\% & --- \\
+Rigid interface & 27 & 1.790\% & 3.023\% & 2.922\% & 1.943\% & 28.6\% \\
+Polynomial interface & 30 & 1.597\% & 0.661\% & 1.698\% & 0.349\% & 32.6\% \\
+Characteristic modes, 6 & 30 & 0.677\% & 0.186\% & 0.325\% & 0.113\% & 8.28\% \\
+Characteristic modes, 9 & 33 & 0.515\% & 0.116\% & 0.207\% & 0.115\% & 0.447\% \\
+Characteristic modes, 12 & 36 & 0.514\% & 0.115\% & 0.206\% & 0.113\% & 0.219\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nine characteristic constraint modes were the smallest set that met every limit. The model dropped from 58 degrees of freedom to 33. The frequency error stayed at the Craig--Bampton level, about 0.51 percent. The recovered B-set displacement, nodal interface force, and net interface force stayed close to the full-model values. The tip frequency response stayed within 0.45 percent of the Craig--Bampton response.
+
+Six characteristic constraint modes were not enough for the frequency-response limit, even though the frequency, displacement, and force errors were already small. The rigid and polynomial interfaces missed the frequency limit and were far from the Craig--Bampton frequency response. On this flexible interface, replacing the B-set with a rigid attachment was the less accurate reduction.
+
+The tip frequency-response error relative to the full model stayed near 12.5 percent for the Craig--Bampton model itself. The tip load was not on the B-set, and each plate kept only 12 fixed-interface modes. That error belongs to the interior Craig--Bampton truncation. It is not a result of reducing the B-set. The interface-reduction comparison therefore used the Craig--Bampton frequency response as the reference.
+
+\section{What this check does not yet show}
+
+The check is a proof on one small model. It is not a coupled loads qualification.
+
+\begin{itemize}
+\item The interface had 34 degrees of freedom. A flight B-set can be much larger, and the savings then matter more. The same recovery checks have to be repeated at that size.
+\item The interface modes were computed from the assembled two-plate model. The spacecraft-only construction, which a standalone delivery would need, was not tested.
+\item The launch vehicle was represented by the second plate, not by a launch vehicle Craig--Bampton model with its own modal set and damping.
+\item Damping in the frequency-response sweep was a simple mass-proportional term. A coupled loads model usually carries modal damping, and sometimes discrete dampers at the interface.
+\item The recovered force was the undamped interface residual. A flight recovery has to use the same damping and the same load transformation definition as the coupled loads process it is joining.
+\item Code\_Aster interface modes and the flexible-interface shapes used in multibody codes were not run as those programs. The rigid and polynomial cases are stand-ins for rigid attachments and low-order flexible interfaces.
+\end{itemize}
+
+\section{Checks to require before using the reduced B-set}
+
+Before a reduced B-set is used in a coupled loads cycle, the following comparisons against the unreduced Craig--Bampton coupled model are the minimum.
+
+\begin{enumerate}
+\item Frequencies and mode shapes of the coupled system, over the frequency range of the loads analysis.
+\item Physical B-set displacement and acceleration, after expansion from the interface-mode amplitudes.
+\item Nodal interface force, from the load transformation matrix, not from the generalized interface force.
+\item Net interface force and moment, and center-of-gravity acceleration.
+\item The same quantities for a rigid-interface model of similar size, so the flexible-interface reduction is shown to be doing something the rigid attachment does not.
+\item A mode-count study. Keep enough interface modes that the recovered force and the frequency response stop changing in the digits the loads assessment uses.
+\end{enumerate}
+
+If those checks pass, the reduced model is smaller in the place that was still large. If the recovered nodal force or the frequency response does not hold, the B-set should stay physical, or the interface-mode set should be enlarged. The solve coordinates can be reduced. The reported interface quantities have to remain the physical ones.
+
+\section{Summary}
+
+Craig--Bampton reduction removes interior degrees of freedom and keeps the physical B-set. When that B-set is large, a second reduction can replace it with a smaller set of characteristic constraint modes. The coupled solve then uses the interface-mode amplitudes. The physical B-set displacement is recovered by expanding those amplitudes through the retained interface modes. The interface force is recovered by applying the component load transformation matrix to that expanded motion and acceleration.
+
+The two-plate check showed that nine interface modes could replace 34 B-set degrees of freedom and still recover the boundary displacement and the interface force. It also showed that six modes were not enough for the frequency-response check, and that a rigid interface was a worse substitute on this model. Those results support trying the method on a high B-set coupled loads model. They do not replace the coupled-model checks listed above.
+
+\begin{thebibliography}{9}
+\bibitem{craig1968}
+R.~R. Craig Jr. and M.~C.~C. Bampton, ``Coupling of substructures for dynamic analyses,'' \emph{AIAA Journal}, vol.~6, no.~7, pp.~1313--1319, 1968.
+
+\bibitem{castanier2001}
+M.~P. Castanier, Y.-C. Tan, and C.~Pierre, ``Characteristic constraint modes for component mode synthesis,'' \emph{AIAA Journal}, vol.~39, no.~6, pp.~1182--1187, 2001.
+
+\bibitem{krattiger2018}
+D.~Krattiger, L.~Wu, M.~Zacharczuk, M.~Buck, R.~J. Kuether, M.~S. Allen, P.~Tiso, and M.~R.~W. Brake, ``Interface reduction for Hurty/Craig--Bampton substructured models: review and improvements,'' \emph{Mechanical Systems and Signal Processing}, vol.~114, 2018.
+
+\bibitem{mcghee1992}
+D.~S. McGhee, ``The effect of acceleration versus displacement methods on steady-state boundary forces,'' NASA Technical Paper 3218, 1992.
+\end{thebibliography}
+
+\end{document}
