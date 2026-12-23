@@ -26,7 +26,7 @@ Source: `proofs/bset_recovery/coupling_results.json`.
 
 Two plates reduced on the same 13 interface modes couple to 37 degrees of freedom, against 58 for the physical Craig-Bampton assembly. Frequency error is 0.018 percent. Net interface-force error is 0.0003 percent. Physical B-set displacement and plate-1 interface force are recovered after the coupled solve.
 
-The packaged path reads the two plate Craig-Bampton deliveries in `data/craig_bampton_deliveries/plate1_cb` and `data/craig_bampton_deliveries/plate2_cb`. `modeset check-couple` with 13 shared interface modes keeps the coupled size at 37. Frequency error is 0.018 percent. First-mode B-set displacement error is 0.0003 percent. Left and right interface-force errors are 0.024 percent.
+The packaged path reads the two plate Craig-Bampton deliveries in `data/craig_bampton_deliveries/plate1_cb` and `data/craig_bampton_deliveries/plate2_cb`. `modeset check-couple` with 13 shared interface modes keeps the coupled size at 37. Frequency error is 0.018 percent. First-mode B-set displacement error is 0.0003 percent. Left and right interface-force errors are 0.024 percent. After `modeset couple`, the production path is `solve`, `expand`, and `recover`: the coupled reduced model is solved, the shared interface is expanded to the physical B-set, and each side recovers interface force with its load transformation.
 
 ## pyYeti outboard Nastran delivery
 
