@@ -1,0 +1,20 @@
+{
+  "source": "pyYeti outboard external superelement, Siemens Nastran 2020",
+  "a_set_order": "B-set, then Q-set",
+  "load_points": [
+    {
+      "name": "boundary",
+      "grid": 3,
+      "component": 1,
+      "where": "B-set degree of freedom",
+      "recovery_row": 12
+    },
+    {
+      "name": "interior",
+      "grid": 1,
+      "component": 3,
+      "where": "omitted interior degree of freedom",
+      "recovery_row": 2
+    }
+  ]
+}

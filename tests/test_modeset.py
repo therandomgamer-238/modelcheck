@@ -1,0 +1,109 @@
+"""The packaged reader, reducer, recovery, and checker stay on the delivery path."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+from modeset.check import check_delivery
+from modeset.cli import main
+from modeset.delivery import read_delivery
+from modeset.recover import (
+    expand_bset,
+    project_load_point,
+    recover_bset_displacement,
+    recover_force,
+)
+from modeset.reduce import reduce_bset, write_reduced_delivery
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTBOARD = ROOT / "data" / "craig_bampton_deliveries" / "pyyeti_outboard"
+PLATE = ROOT / "data" / "craig_bampton_deliveries" / "plate_large_bset"
+SHOCKSAT = ROOT / "data" / "craig_bampton_deliveries" / "shocksat"
+
+
+def test_outboard_reader_keeps_identities_and_recovery_tables():
+    delivery = read_delivery(OUTBOARD)
+    assert delivery.n_bset == 24
+    assert delivery.n_qset == 22
+    assert delivery.bset[0] == {"grid": 3, "component": 1}
+    assert delivery.qset[0]["spoint"] == 1995001
+    assert delivery.qset[-1]["spoint"] == 1995022
+    assert delivery.displacement_otm is not None
+    assert delivery.force_ltm is not None
+    assert delivery.load_points[0].grid == 3
+    assert delivery.load_points[1].where == "omitted interior degree of freedom"
+    assert delivery.recovery[0] == {"grid": 1, "component": 1}
+
+
+def test_outboard_reduction_recovers_physical_bset_displacement_and_force():
+    delivery = read_delivery(OUTBOARD)
+    reduced = reduce_bset(delivery, 6)
+    assert reduced.ndof == 28
+    q_red = np.linspace(0.05, 1.0, reduced.ndof)
+    q_cb = expand_bset(reduced, q_red)
+    bset = recover_bset_displacement(delivery, q_cb)
+    assert bset.shape == (24,)
+    assert np.allclose(bset, reduced.interface_basis @ q_red[delivery.n_qset :])
+    force = recover_force(delivery, q_cb)
+    assert force.shape[0] == delivery.force_ltm.shape[0]
+    reduced_force = reduced.force_ltm @ q_red
+    assert np.allclose(force, reduced_force)
+
+    interior = delivery.load_points[1]
+    force_cb = project_load_point(delivery, interior)
+    force_red = project_load_point(delivery, interior, reduced)
+    assert force_cb.shape == (delivery.ndof,)
+    assert np.allclose(force_red, reduced.transform.T @ force_cb)
+    assert reduced.displacement_otm.shape[1] == reduced.ndof
+
+
+def test_plate_delivery_reduces_the_98_dof_bset():
+    delivery = read_delivery(PLATE)
+    assert delivery.n_bset == 98
+    assert delivery.a_set_order == "Q-set, then B-set"
+    reduced = reduce_bset(delivery, 17)
+    assert reduced.ndof == 41
+    q_red = np.zeros(reduced.ndof)
+    q_red[-1] = 1.0
+    bset = recover_bset_displacement(delivery, expand_bset(reduced, q_red))
+    assert np.linalg.norm(bset) > 0.0
+
+
+def test_shocksat_reader_keeps_the_1716_dof_bset_and_force_ltm():
+    delivery = read_delivery(SHOCKSAT)
+    assert delivery.n_bset == 1716
+    assert delivery.force_ltm_a is not None
+    assert delivery.force_ltm_d is not None
+    reduced = reduce_bset(delivery, 24)
+    assert reduced.ndof == 72
+    q_red = np.zeros(reduced.ndof)
+    q_red[0] = 1.0
+    q_cb = expand_bset(reduced, q_red)
+    force = recover_force(delivery, q_cb, np.zeros_like(q_cb))
+    assert force.shape == (1716,)
+    kept = reduce_bset(delivery, 24, keep_physical=[(1020300, component) for component in range(1, 7)])
+    assert kept.ndof == 78
+    assert kept.kept_physical_indices.size == 6
+
+
+def test_outboard_checker_recovers_force_and_passes():
+    delivery = read_delivery(OUTBOARD)
+    report = check_delivery(delivery, 6, cutoff_hz=50.0)
+    assert report.passed
+    recovery = next(case for case in report.cases if case.name == "recovery")
+    assert recovery.detail["force"].startswith("load transformation")
+    assert all("force_frf_rms_error" in item for item in recovery.detail["load_points"])
+
+
+def test_cli_reduce_writes_matrices_and_identities(tmp_path):
+    out = tmp_path / "reduced"
+    status = main(["reduce", str(OUTBOARD), "--modes", "6", "--out", str(out)])
+    assert status == 0
+    assert (out / "reduced.op4").exists()
+    assert (out / "identity.json").exists()
+    delivery = read_delivery(OUTBOARD)
+    reduced = reduce_bset(delivery, 6)
+    write_reduced_delivery(delivery, reduced, tmp_path / "again")
+    assert (tmp_path / "again" / "identity.json").exists()
