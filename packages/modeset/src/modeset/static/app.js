@@ -76,10 +76,14 @@ function updateSession(session) {
 }
 
 function cards(entries) {
-  return `<div class="cards">${entries
+  return `<div class="metrics">${entries
     .filter((item) => item[1] !== undefined && item[1] !== null && item[1] !== "")
-    .map(([label, value]) => `<div class="card"><span>${label}</span><b>${value}</b></div>`)
+    .map(([label, value]) => `<div class="metric"><span>${label}</span><b>${value}</b></div>`)
     .join("")}</div>`;
+}
+
+function setEmpty(visible) {
+  $("empty").hidden = !visible;
 }
 
 function formatNumber(value) {
@@ -94,7 +98,7 @@ function table(headers, rows) {
   const body = rows
     .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
     .join("");
-  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 function drawBars(values, color) {
@@ -103,12 +107,32 @@ function drawBars(values, color) {
   const width = canvas.width;
   const height = canvas.height;
   ctx.clearRect(0, 0, width, height);
-  if (!values || !values.length) return;
-  const max = Math.max(...values.map((item) => Math.abs(item)), 1e-12);
+  if (!values || !values.length) {
+    canvas.hidden = true;
+    return;
+  }
+  canvas.hidden = false;
+  const magnitudes = values.map((item) => Math.abs(item));
+  const max = Math.max(...magnitudes, 1e-30);
+  const positives = magnitudes.filter((item) => item > 0);
+  const minPositive = positives.length ? Math.min(...positives) : max;
+  const useLog = max / minPositive > 80;
+  const scaled = magnitudes.map((item) => {
+    if (!useLog) return item / max;
+    if (item <= 0) return 0;
+    const top = Math.log10(max);
+    const bottom = Math.log10(minPositive);
+    return (Math.log10(item) - bottom) / Math.max(top - bottom, 1e-12);
+  });
   const gap = 2;
   const bar = Math.max(2, (width - 20) / values.length - gap);
-  values.forEach((value, index) => {
-    const h = (Math.abs(value) / max) * (height - 24);
+  ctx.strokeStyle = "#ddd8cc";
+  ctx.beginPath();
+  ctx.moveTo(8, height - 12);
+  ctx.lineTo(width - 8, height - 12);
+  ctx.stroke();
+  scaled.forEach((value, index) => {
+    const h = Math.max(value, 0) * (height - 28);
     ctx.fillStyle = color;
     ctx.fillRect(10 + index * (bar + gap), height - 12 - h, bar, h);
   });
@@ -146,7 +170,11 @@ function renderResult(result) {
   const tables = $("tables");
   summary.innerHTML = "";
   tables.innerHTML = "";
-  if (!result) return;
+  setEmpty(!result);
+  if (!result) {
+    drawBars([]);
+    return;
+  }
 
   if (result.command === "reduce" || result.command === "couple") {
     summary.innerHTML = cards([
@@ -181,7 +209,7 @@ function renderResult(result) {
       ["output", result.out],
     ]);
     tables.innerHTML = renderBset(result.bset, "Physical B-set displacement");
-    drawBars((result.bset || []).map((row) => row.mag), "#4ea1ff");
+    drawBars((result.bset || []).map((row) => row.mag), "#1f4e79");
     return;
   }
 
@@ -200,7 +228,7 @@ function renderResult(result) {
       renderForce(result.force, "Interface force") +
       renderForce(result.left_force, "Left interface force") +
       renderForce(result.right_force, "Right interface force");
-    drawBars((result.force || result.left_force || result.bset || []).map((row) => row.mag), "#3ecf8e");
+    drawBars((result.force || result.left_force || result.bset || []).map((row) => row.mag), "#1f4e79");
     return;
   }
 
@@ -235,9 +263,9 @@ function renderResult(result) {
       html += renderForce(result.shape.force, "Recovered interface force");
       html += renderForce(result.shape.left_force, "Left recovered force");
       html += renderForce(result.shape.right_force, "Right recovered force");
-      drawBars((result.shape.bset || []).map((row) => row.mag), "#f0c14b");
+      drawBars((result.shape.bset || []).map((row) => row.mag), "#1f4e79");
     } else {
-      drawBars((result.modes || []).map((row) => row.frequency_hz), "#4ea1ff");
+      drawBars((result.modes || []).map((row) => row.frequency_hz), "#1f4e79");
     }
     tables.innerHTML = html;
     return;
@@ -267,7 +295,7 @@ function renderResult(result) {
       renderForce(result.force, "Interface force") +
       renderForce(result.left_force, "Left interface force") +
       renderForce(result.right_force, "Right interface force");
-    drawBars((result.modes || []).map((row) => row.force_fraction ?? row.left_force_fraction ?? row.bset_fraction), "#3ecf8e");
+    drawBars((result.modes || []).map((row) => row.force_fraction ?? row.left_force_fraction ?? row.bset_fraction), "#1f4e79");
   }
 }
 
