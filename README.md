@@ -58,7 +58,7 @@ Limits of this slice:
 
 ## modeset
 
-`modeset` reads Craig-Bampton deliveries, reduces the physical B-set with characteristic constraint modes, couples two models on a shared B-set, and recovers physical interface displacement and force through the output and load transformations.
+`modeset` reads Craig-Bampton deliveries, reduces the physical B-set with characteristic constraint modes, couples two models on a shared B-set, and recovers physical interface displacement and force through the output and load transformations. Coupled reduction keeps fewer interface modes than the delivered B-set. A B-set map joins Nastran pairs whose two deliveries do not share grid IDs.
 
 ```bash
 uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
