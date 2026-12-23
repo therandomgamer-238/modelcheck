@@ -11,6 +11,7 @@ The plate proof showed that characteristic constraint modes can replace a large 
 3. Reduce the physical B-set with characteristic constraint modes.
 4. Solve in the smaller coordinate set.
 5. Expand back to the physical B-set and recover displacement with the output transformation and force with the load transformation.
+6. Couple two deliveries by matching the physical B-set, then reduce both sides on one shared interface basis.
 
 A load point is a grid and component where a force may be applied, including an omitted interior degree of freedom. The force is projected onto the reduced coordinates. The solve set does not grow just because the force is not on the B-set.
 
@@ -46,7 +47,8 @@ The interface-mode count is the smallest count that passes the band gate. On the
 - `reduce`: characteristic constraint modes and the reduced mass and stiffness.
 - `recover`: expand the B-set, apply output and load transformations, and project load-point forces.
 - `check`: the suite above, with a written pass or fail for each case.
-- Command line: reduce one delivery and write the reduced matrices plus the identity tables.
+- `couple`: match two deliveries on the physical B-set, assemble, and reduce both sides on one shared interface basis.
+- Command line: reduce one delivery, couple two deliveries, and write the reduced matrices plus the identity tables.
 
 Nastran remains the usual way to create the Craig-Bampton delivery. This tool starts from that delivery.
 
@@ -73,4 +75,6 @@ uv run python -m proofs.shocksat_delivery.force_local
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
 uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
+uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
+uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
 ```

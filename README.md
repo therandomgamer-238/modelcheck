@@ -3,7 +3,7 @@
 This repository holds two structural-dynamics tools.
 
 - **vibekit.** Vibration time-history preflight, Welch ASD and RMS, and a breakpoint-spec compare.
-- **modeset.** Craig-Bampton B-set reduction that still recovers physical interface displacement and force.
+- **modeset.** Craig-Bampton B-set reduction and two-model coupling that still recover physical interface displacement and force.
 
 Python 3.12+ is required.
 
@@ -58,13 +58,15 @@ Limits of this slice:
 
 ## modeset
 
-`modeset` reads a Craig-Bampton delivery, reduces the physical B-set with characteristic constraint modes, and recovers physical interface displacement and force through the output and load transformations.
+`modeset` reads Craig-Bampton deliveries, reduces the physical B-set with characteristic constraint modes, couples two models on a shared B-set, and recovers physical interface displacement and force through the output and load transformations.
 
 ```bash
 uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
 uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
+uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
+uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
 ```
 
 The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
@@ -75,10 +77,16 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled no
 
 The frequency-band and broadband check is `uv run python -m proofs.bset_recovery.frequency_suite`. It keeps the smallest interface-mode count that passes the band gate.
 
-Two plates can be reduced on the same interface basis and then coupled with:
+The plate proof still couples two internally built plates with:
 
 ```bash
 uv run python -m proofs.bset_recovery.couple
+```
+
+The packaged path reads two Craig-Bampton deliveries and couples them with `modeset couple`. Rebuild those plate component deliveries with:
+
+```bash
+uv run python -m proofs.plate_component_delivery.write_delivery
 ```
 
 A real Nastran Craig-Bampton delivery is in `data/craig_bampton_deliveries/pyyeti_outboard`. Read it and reduce its B-set with:

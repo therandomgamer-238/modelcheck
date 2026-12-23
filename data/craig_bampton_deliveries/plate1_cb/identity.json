@@ -1,0 +1,3602 @@
+{
+  "source": "generated plate1 Craig-Bampton component from the two-plate model",
+  "a_set_order": "Q-set, then B-set",
+  "bset": [
+    {
+      "grid": 25,
+      "component": 1
+    },
+    {
+      "grid": 25,
+      "component": 2
+    },
+    {
+      "grid": 74,
+      "component": 1
+    },
+    {
+      "grid": 74,
+      "component": 2
+    },
+    {
+      "grid": 123,
+      "component": 1
+    },
+    {
+      "grid": 123,
+      "component": 2
+    },
+    {
+      "grid": 172,
+      "component": 1
+    },
+    {
+      "grid": 172,
+      "component": 2
+    },
+    {
+      "grid": 221,
+      "component": 1
+    },
+    {
+      "grid": 221,
+      "component": 2
+    },
+    {
+      "grid": 270,
+      "component": 1
+    },
+    {
+      "grid": 270,
+      "component": 2
+    },
+    {
+      "grid": 319,
+      "component": 1
+    },
+    {
+      "grid": 319,
+      "component": 2
+    },
+    {
+      "grid": 368,
+      "component": 1
+    },
+    {
+      "grid": 368,
+      "component": 2
+    },
+    {
+      "grid": 417,
+      "component": 1
+    },
+    {
+      "grid": 417,
+      "component": 2
+    },
+    {
+      "grid": 466,
+      "component": 1
+    },
+    {
+      "grid": 466,
+      "component": 2
+    },
+    {
+      "grid": 515,
+      "component": 1
+    },
+    {
+      "grid": 515,
+      "component": 2
+    },
+    {
+      "grid": 564,
+      "component": 1
+    },
+    {
+      "grid": 564,
+      "component": 2
+    },
+    {
+      "grid": 613,
+      "component": 1
+    },
+    {
+      "grid": 613,
+      "component": 2
+    },
+    {
+      "grid": 662,
+      "component": 1
+    },
+    {
+      "grid": 662,
+      "component": 2
+    },
+    {
+      "grid": 711,
+      "component": 1
+    },
+    {
+      "grid": 711,
+      "component": 2
+    },
+    {
+      "grid": 760,
+      "component": 1
+    },
+    {
+      "grid": 760,
+      "component": 2
+    },
+    {
+      "grid": 809,
+      "component": 1
+    },
+    {
+      "grid": 809,
+      "component": 2
+    }
+  ],
+  "qset": [
+    {
+      "spoint": 200001,
+      "plate": "plate1",
+      "mode": 1
+    },
+    {
+      "spoint": 200002,
+      "plate": "plate1",
+      "mode": 2
+    },
+    {
+      "spoint": 200003,
+      "plate": "plate1",
+      "mode": 3
+    },
+    {
+      "spoint": 200004,
+      "plate": "plate1",
+      "mode": 4
+    },
+    {
+      "spoint": 200005,
+      "plate": "plate1",
+      "mode": 5
+    },
+    {
+      "spoint": 200006,
+      "plate": "plate1",
+      "mode": 6
+    },
+    {
+      "spoint": 200007,
+      "plate": "plate1",
+      "mode": 7
+    },
+    {
+      "spoint": 200008,
+      "plate": "plate1",
+      "mode": 8
+    },
+    {
+      "spoint": 200009,
+      "plate": "plate1",
+      "mode": 9
+    },
+    {
+      "spoint": 200010,
+      "plate": "plate1",
+      "mode": 10
+    },
+    {
+      "spoint": 200011,
+      "plate": "plate1",
+      "mode": 11
+    },
+    {
+      "spoint": 200012,
+      "plate": "plate1",
+      "mode": 12
+    }
+  ],
+  "recovery": [
+    {
+      "grid": 2,
+      "component": 1
+    },
+    {
+      "grid": 2,
+      "component": 2
+    },
+    {
+      "grid": 3,
+      "component": 1
+    },
+    {
+      "grid": 3,
+      "component": 2
+    },
+    {
+      "grid": 4,
+      "component": 1
+    },
+    {
+      "grid": 4,
+      "component": 2
+    },
+    {
+      "grid": 5,
+      "component": 1
+    },
+    {
+      "grid": 5,
+      "component": 2
+    },
+    {
+      "grid": 6,
+      "component": 1
+    },
+    {
+      "grid": 6,
+      "component": 2
+    },
+    {
+      "grid": 7,
+      "component": 1
+    },
+    {
+      "grid": 7,
+      "component": 2
+    },
+    {
+      "grid": 8,
+      "component": 1
+    },
+    {
+      "grid": 8,
+      "component": 2
+    },
+    {
+      "grid": 9,
+      "component": 1
+    },
+    {
+      "grid": 9,
+      "component": 2
+    },
+    {
+      "grid": 10,
+      "component": 1
+    },
+    {
+      "grid": 10,
+      "component": 2
+    },
+    {
+      "grid": 11,
+      "component": 1
+    },
+    {
+      "grid": 11,
+      "component": 2
+    },
+    {
+      "grid": 12,
+      "component": 1
+    },
+    {
+      "grid": 12,
+      "component": 2
+    },
+    {
+      "grid": 13,
+      "component": 1
+    },
+    {
+      "grid": 13,
+      "component": 2
+    },
+    {
+      "grid": 14,
+      "component": 1
+    },
+    {
+      "grid": 14,
+      "component": 2
+    },
+    {
+      "grid": 15,
+      "component": 1
+    },
+    {
+      "grid": 15,
+      "component": 2
+    },
+    {
+      "grid": 16,
+      "component": 1
+    },
+    {
+      "grid": 16,
+      "component": 2
+    },
+    {
+      "grid": 17,
+      "component": 1
+    },
+    {
+      "grid": 17,
+      "component": 2
+    },
+    {
+      "grid": 18,
+      "component": 1
+    },
+    {
+      "grid": 18,
+      "component": 2
+    },
+    {
+      "grid": 19,
+      "component": 1
+    },
+    {
+      "grid": 19,
+      "component": 2
+    },
+    {
+      "grid": 20,
+      "component": 1
+    },
+    {
+      "grid": 20,
+      "component": 2
+    },
+    {
+      "grid": 21,
+      "component": 1
+    },
+    {
+      "grid": 21,
+      "component": 2
+    },
+    {
+      "grid": 22,
+      "component": 1
+    },
+    {
+      "grid": 22,
+      "component": 2
+    },
+    {
+      "grid": 23,
+      "component": 1
+    },
+    {
+      "grid": 23,
+      "component": 2
+    },
+    {
+      "grid": 24,
+      "component": 1
+    },
+    {
+      "grid": 24,
+      "component": 2
+    },
+    {
+      "grid": 25,
+      "component": 1
+    },
+    {
+      "grid": 25,
+      "component": 2
+    },
+    {
+      "grid": 51,
+      "component": 1
+    },
+    {
+      "grid": 51,
+      "component": 2
+    },
+    {
+      "grid": 52,
+      "component": 1
+    },
+    {
+      "grid": 52,
+      "component": 2
+    },
+    {
+      "grid": 53,
+      "component": 1
+    },
+    {
+      "grid": 53,
+      "component": 2
+    },
+    {
+      "grid": 54,
+      "component": 1
+    },
+    {
+      "grid": 54,
+      "component": 2
+    },
+    {
+      "grid": 55,
+      "component": 1
+    },
+    {
+      "grid": 55,
+      "component": 2
+    },
+    {
+      "grid": 56,
+      "component": 1
+    },
+    {
+      "grid": 56,
+      "component": 2
+    },
+    {
+      "grid": 57,
+      "component": 1
+    },
+    {
+      "grid": 57,
+      "component": 2
+    },
+    {
+      "grid": 58,
+      "component": 1
+    },
+    {
+      "grid": 58,
+      "component": 2
+    },
+    {
+      "grid": 59,
+      "component": 1
+    },
+    {
+      "grid": 59,
+      "component": 2
+    },
+    {
+      "grid": 60,
+      "component": 1
+    },
+    {
+      "grid": 60,
+      "component": 2
+    },
+    {
+      "grid": 61,
+      "component": 1
+    },
+    {
+      "grid": 61,
+      "component": 2
+    },
+    {
+      "grid": 62,
+      "component": 1
+    },
+    {
+      "grid": 62,
+      "component": 2
+    },
+    {
+      "grid": 63,
+      "component": 1
+    },
+    {
+      "grid": 63,
+      "component": 2
+    },
+    {
+      "grid": 64,
+      "component": 1
+    },
+    {
+      "grid": 64,
+      "component": 2
+    },
+    {
+      "grid": 65,
+      "component": 1
+    },
+    {
+      "grid": 65,
+      "component": 2
+    },
+    {
+      "grid": 66,
+      "component": 1
+    },
+    {
+      "grid": 66,
+      "component": 2
+    },
+    {
+      "grid": 67,
+      "component": 1
+    },
+    {
+      "grid": 67,
+      "component": 2
+    },
+    {
+      "grid": 68,
+      "component": 1
+    },
+    {
+      "grid": 68,
+      "component": 2
+    },
+    {
+      "grid": 69,
+      "component": 1
+    },
+    {
+      "grid": 69,
+      "component": 2
+    },
+    {
+      "grid": 70,
+      "component": 1
+    },
+    {
+      "grid": 70,
+      "component": 2
+    },
+    {
+      "grid": 71,
+      "component": 1
+    },
+    {
+      "grid": 71,
+      "component": 2
+    },
+    {
+      "grid": 72,
+      "component": 1
+    },
+    {
+      "grid": 72,
+      "component": 2
+    },
+    {
+      "grid": 73,
+      "component": 1
+    },
+    {
+      "grid": 73,
+      "component": 2
+    },
+    {
+      "grid": 74,
+      "component": 1
+    },
+    {
+      "grid": 74,
+      "component": 2
+    },
+    {
+      "grid": 100,
+      "component": 1
+    },
+    {
+      "grid": 100,
+      "component": 2
+    },
+    {
+      "grid": 101,
+      "component": 1
+    },
+    {
+      "grid": 101,
+      "component": 2
+    },
+    {
+      "grid": 102,
+      "component": 1
+    },
+    {
+      "grid": 102,
+      "component": 2
+    },
+    {
+      "grid": 103,
+      "component": 1
+    },
+    {
+      "grid": 103,
+      "component": 2
+    },
+    {
+      "grid": 104,
+      "component": 1
+    },
+    {
+      "grid": 104,
+      "component": 2
+    },
+    {
+      "grid": 105,
+      "component": 1
+    },
+    {
+      "grid": 105,
+      "component": 2
+    },
+    {
+      "grid": 106,
+      "component": 1
+    },
+    {
+      "grid": 106,
+      "component": 2
+    },
+    {
+      "grid": 107,
+      "component": 1
+    },
+    {
+      "grid": 107,
+      "component": 2
+    },
+    {
+      "grid": 108,
+      "component": 1
+    },
+    {
+      "grid": 108,
+      "component": 2
+    },
+    {
+      "grid": 109,
+      "component": 1
+    },
+    {
+      "grid": 109,
+      "component": 2
+    },
+    {
+      "grid": 110,
+      "component": 1
+    },
+    {
+      "grid": 110,
+      "component": 2
+    },
+    {
+      "grid": 111,
+      "component": 1
+    },
+    {
+      "grid": 111,
+      "component": 2
+    },
+    {
+      "grid": 112,
+      "component": 1
+    },
+    {
+      "grid": 112,
+      "component": 2
+    },
+    {
+      "grid": 113,
+      "component": 1
+    },
+    {
+      "grid": 113,
+      "component": 2
+    },
+    {
+      "grid": 114,
+      "component": 1
+    },
+    {
+      "grid": 114,
+      "component": 2
+    },
+    {
+      "grid": 115,
+      "component": 1
+    },
+    {
+      "grid": 115,
+      "component": 2
+    },
+    {
+      "grid": 116,
+      "component": 1
+    },
+    {
+      "grid": 116,
+      "component": 2
+    },
+    {
+      "grid": 117,
+      "component": 1
+    },
+    {
+      "grid": 117,
+      "component": 2
+    },
+    {
+      "grid": 118,
+      "component": 1
+    },
+    {
+      "grid": 118,
+      "component": 2
+    },
+    {
+      "grid": 119,
+      "component": 1
+    },
+    {
+      "grid": 119,
+      "component": 2
+    },
+    {
+      "grid": 120,
+      "component": 1
+    },
+    {
+      "grid": 120,
+      "component": 2
+    },
+    {
+      "grid": 121,
+      "component": 1
+    },
+    {
+      "grid": 121,
+      "component": 2
+    },
+    {
+      "grid": 122,
+      "component": 1
+    },
+    {
+      "grid": 122,
+      "component": 2
+    },
+    {
+      "grid": 123,
+      "component": 1
+    },
+    {
+      "grid": 123,
+      "component": 2
+    },
+    {
+      "grid": 149,
+      "component": 1
+    },
+    {
+      "grid": 149,
+      "component": 2
+    },
+    {
+      "grid": 150,
+      "component": 1
+    },
+    {
+      "grid": 150,
+      "component": 2
+    },
+    {
+      "grid": 151,
+      "component": 1
+    },
+    {
+      "grid": 151,
+      "component": 2
+    },
+    {
+      "grid": 152,
+      "component": 1
+    },
+    {
+      "grid": 152,
+      "component": 2
+    },
+    {
+      "grid": 153,
+      "component": 1
+    },
+    {
+      "grid": 153,
+      "component": 2
+    },
+    {
+      "grid": 154,
+      "component": 1
+    },
+    {
+      "grid": 154,
+      "component": 2
+    },
+    {
+      "grid": 155,
+      "component": 1
+    },
+    {
+      "grid": 155,
+      "component": 2
+    },
+    {
+      "grid": 156,
+      "component": 1
+    },
+    {
+      "grid": 156,
+      "component": 2
+    },
+    {
+      "grid": 157,
+      "component": 1
+    },
+    {
+      "grid": 157,
+      "component": 2
+    },
+    {
+      "grid": 158,
+      "component": 1
+    },
+    {
+      "grid": 158,
+      "component": 2
+    },
+    {
+      "grid": 159,
+      "component": 1
+    },
+    {
+      "grid": 159,
+      "component": 2
+    },
+    {
+      "grid": 160,
+      "component": 1
+    },
+    {
+      "grid": 160,
+      "component": 2
+    },
+    {
+      "grid": 161,
+      "component": 1
+    },
+    {
+      "grid": 161,
+      "component": 2
+    },
+    {
+      "grid": 162,
+      "component": 1
+    },
+    {
+      "grid": 162,
+      "component": 2
+    },
+    {
+      "grid": 163,
+      "component": 1
+    },
+    {
+      "grid": 163,
+      "component": 2
+    },
+    {
+      "grid": 164,
+      "component": 1
+    },
+    {
+      "grid": 164,
+      "component": 2
+    },
+    {
+      "grid": 165,
+      "component": 1
+    },
+    {
+      "grid": 165,
+      "component": 2
+    },
+    {
+      "grid": 166,
+      "component": 1
+    },
+    {
+      "grid": 166,
+      "component": 2
+    },
+    {
+      "grid": 167,
+      "component": 1
+    },
+    {
+      "grid": 167,
+      "component": 2
+    },
+    {
+      "grid": 168,
+      "component": 1
+    },
+    {
+      "grid": 168,
+      "component": 2
+    },
+    {
+      "grid": 169,
+      "component": 1
+    },
+    {
+      "grid": 169,
+      "component": 2
+    },
+    {
+      "grid": 170,
+      "component": 1
+    },
+    {
+      "grid": 170,
+      "component": 2
+    },
+    {
+      "grid": 171,
+      "component": 1
+    },
+    {
+      "grid": 171,
+      "component": 2
+    },
+    {
+      "grid": 172,
+      "component": 1
+    },
+    {
+      "grid": 172,
+      "component": 2
+    },
+    {
+      "grid": 198,
+      "component": 1
+    },
+    {
+      "grid": 198,
+      "component": 2
+    },
+    {
+      "grid": 199,
+      "component": 1
+    },
+    {
+      "grid": 199,
+      "component": 2
+    },
+    {
+      "grid": 200,
+      "component": 1
+    },
+    {
+      "grid": 200,
+      "component": 2
+    },
+    {
+      "grid": 201,
+      "component": 1
+    },
+    {
+      "grid": 201,
+      "component": 2
+    },
+    {
+      "grid": 202,
+      "component": 1
+    },
+    {
+      "grid": 202,
+      "component": 2
+    },
+    {
+      "grid": 203,
+      "component": 1
+    },
+    {
+      "grid": 203,
+      "component": 2
+    },
+    {
+      "grid": 204,
+      "component": 1
+    },
+    {
+      "grid": 204,
+      "component": 2
+    },
+    {
+      "grid": 205,
+      "component": 1
+    },
+    {
+      "grid": 205,
+      "component": 2
+    },
+    {
+      "grid": 206,
+      "component": 1
+    },
+    {
+      "grid": 206,
+      "component": 2
+    },
+    {
+      "grid": 207,
+      "component": 1
+    },
+    {
+      "grid": 207,
+      "component": 2
+    },
+    {
+      "grid": 208,
+      "component": 1
+    },
+    {
+      "grid": 208,
+      "component": 2
+    },
+    {
+      "grid": 209,
+      "component": 1
+    },
+    {
+      "grid": 209,
+      "component": 2
+    },
+    {
+      "grid": 210,
+      "component": 1
+    },
+    {
+      "grid": 210,
+      "component": 2
+    },
+    {
+      "grid": 211,
+      "component": 1
+    },
+    {
+      "grid": 211,
+      "component": 2
+    },
+    {
+      "grid": 212,
+      "component": 1
+    },
+    {
+      "grid": 212,
+      "component": 2
+    },
+    {
+      "grid": 213,
+      "component": 1
+    },
+    {
+      "grid": 213,
+      "component": 2
+    },
+    {
+      "grid": 214,
+      "component": 1
+    },
+    {
+      "grid": 214,
+      "component": 2
+    },
+    {
+      "grid": 215,
+      "component": 1
+    },
+    {
+      "grid": 215,
+      "component": 2
+    },
+    {
+      "grid": 216,
+      "component": 1
+    },
+    {
+      "grid": 216,
+      "component": 2
+    },
+    {
+      "grid": 217,
+      "component": 1
+    },
+    {
+      "grid": 217,
+      "component": 2
+    },
+    {
+      "grid": 218,
+      "component": 1
+    },
+    {
+      "grid": 218,
+      "component": 2
+    },
+    {
+      "grid": 219,
+      "component": 1
+    },
+    {
+      "grid": 219,
+      "component": 2
+    },
+    {
+      "grid": 220,
+      "component": 1
+    },
+    {
+      "grid": 220,
+      "component": 2
+    },
+    {
+      "grid": 221,
+      "component": 1
+    },
+    {
+      "grid": 221,
+      "component": 2
+    },
+    {
+      "grid": 247,
+      "component": 1
+    },
+    {
+      "grid": 247,
+      "component": 2
+    },
+    {
+      "grid": 248,
+      "component": 1
+    },
+    {
+      "grid": 248,
+      "component": 2
+    },
+    {
+      "grid": 249,
+      "component": 1
+    },
+    {
+      "grid": 249,
+      "component": 2
+    },
+    {
+      "grid": 250,
+      "component": 1
+    },
+    {
+      "grid": 250,
+      "component": 2
+    },
+    {
+      "grid": 251,
+      "component": 1
+    },
+    {
+      "grid": 251,
+      "component": 2
+    },
+    {
+      "grid": 252,
+      "component": 1
+    },
+    {
+      "grid": 252,
+      "component": 2
+    },
+    {
+      "grid": 253,
+      "component": 1
+    },
+    {
+      "grid": 253,
+      "component": 2
+    },
+    {
+      "grid": 254,
+      "component": 1
+    },
+    {
+      "grid": 254,
+      "component": 2
+    },
+    {
+      "grid": 255,
+      "component": 1
+    },
+    {
+      "grid": 255,
+      "component": 2
+    },
+    {
+      "grid": 256,
+      "component": 1
+    },
+    {
+      "grid": 256,
+      "component": 2
+    },
+    {
+      "grid": 257,
+      "component": 1
+    },
+    {
+      "grid": 257,
+      "component": 2
+    },
+    {
+      "grid": 258,
+      "component": 1
+    },
+    {
+      "grid": 258,
+      "component": 2
+    },
+    {
+      "grid": 259,
+      "component": 1
+    },
+    {
+      "grid": 259,
+      "component": 2
+    },
+    {
+      "grid": 260,
+      "component": 1
+    },
+    {
+      "grid": 260,
+      "component": 2
+    },
+    {
+      "grid": 261,
+      "component": 1
+    },
+    {
+      "grid": 261,
+      "component": 2
+    },
+    {
+      "grid": 262,
+      "component": 1
+    },
+    {
+      "grid": 262,
+      "component": 2
+    },
+    {
+      "grid": 263,
+      "component": 1
+    },
+    {
+      "grid": 263,
+      "component": 2
+    },
+    {
+      "grid": 264,
+      "component": 1
+    },
+    {
+      "grid": 264,
+      "component": 2
+    },
+    {
+      "grid": 265,
+      "component": 1
+    },
+    {
+      "grid": 265,
+      "component": 2
+    },
+    {
+      "grid": 266,
+      "component": 1
+    },
+    {
+      "grid": 266,
+      "component": 2
+    },
+    {
+      "grid": 267,
+      "component": 1
+    },
+    {
+      "grid": 267,
+      "component": 2
+    },
+    {
+      "grid": 268,
+      "component": 1
+    },
+    {
+      "grid": 268,
+      "component": 2
+    },
+    {
+      "grid": 269,
+      "component": 1
+    },
+    {
+      "grid": 269,
+      "component": 2
+    },
+    {
+      "grid": 270,
+      "component": 1
+    },
+    {
+      "grid": 270,
+      "component": 2
+    },
+    {
+      "grid": 296,
+      "component": 1
+    },
+    {
+      "grid": 296,
+      "component": 2
+    },
+    {
+      "grid": 297,
+      "component": 1
+    },
+    {
+      "grid": 297,
+      "component": 2
+    },
+    {
+      "grid": 298,
+      "component": 1
+    },
+    {
+      "grid": 298,
+      "component": 2
+    },
+    {
+      "grid": 299,
+      "component": 1
+    },
+    {
+      "grid": 299,
+      "component": 2
+    },
+    {
+      "grid": 300,
+      "component": 1
+    },
+    {
+      "grid": 300,
+      "component": 2
+    },
+    {
+      "grid": 301,
+      "component": 1
+    },
+    {
+      "grid": 301,
+      "component": 2
+    },
+    {
+      "grid": 302,
+      "component": 1
+    },
+    {
+      "grid": 302,
+      "component": 2
+    },
+    {
+      "grid": 303,
+      "component": 1
+    },
+    {
+      "grid": 303,
+      "component": 2
+    },
+    {
+      "grid": 304,
+      "component": 1
+    },
+    {
+      "grid": 304,
+      "component": 2
+    },
+    {
+      "grid": 305,
+      "component": 1
+    },
+    {
+      "grid": 305,
+      "component": 2
+    },
+    {
+      "grid": 306,
+      "component": 1
+    },
+    {
+      "grid": 306,
+      "component": 2
+    },
+    {
+      "grid": 307,
+      "component": 1
+    },
+    {
+      "grid": 307,
+      "component": 2
+    },
+    {
+      "grid": 308,
+      "component": 1
+    },
+    {
+      "grid": 308,
+      "component": 2
+    },
+    {
+      "grid": 309,
+      "component": 1
+    },
+    {
+      "grid": 309,
+      "component": 2
+    },
+    {
+      "grid": 310,
+      "component": 1
+    },
+    {
+      "grid": 310,
+      "component": 2
+    },
+    {
+      "grid": 311,
+      "component": 1
+    },
+    {
+      "grid": 311,
+      "component": 2
+    },
+    {
+      "grid": 312,
+      "component": 1
+    },
+    {
+      "grid": 312,
+      "component": 2
+    },
+    {
+      "grid": 313,
+      "component": 1
+    },
+    {
+      "grid": 313,
+      "component": 2
+    },
+    {
+      "grid": 314,
+      "component": 1
+    },
+    {
+      "grid": 314,
+      "component": 2
+    },
+    {
+      "grid": 315,
+      "component": 1
+    },
+    {
+      "grid": 315,
+      "component": 2
+    },
+    {
+      "grid": 316,
+      "component": 1
+    },
+    {
+      "grid": 316,
+      "component": 2
+    },
+    {
+      "grid": 317,
+      "component": 1
+    },
+    {
+      "grid": 317,
+      "component": 2
+    },
+    {
+      "grid": 318,
+      "component": 1
+    },
+    {
+      "grid": 318,
+      "component": 2
+    },
+    {
+      "grid": 319,
+      "component": 1
+    },
+    {
+      "grid": 319,
+      "component": 2
+    },
+    {
+      "grid": 345,
+      "component": 1
+    },
+    {
+      "grid": 345,
+      "component": 2
+    },
+    {
+      "grid": 346,
+      "component": 1
+    },
+    {
+      "grid": 346,
+      "component": 2
+    },
+    {
+      "grid": 347,
+      "component": 1
+    },
+    {
+      "grid": 347,
+      "component": 2
+    },
+    {
+      "grid": 348,
+      "component": 1
+    },
+    {
+      "grid": 348,
+      "component": 2
+    },
+    {
+      "grid": 349,
+      "component": 1
+    },
+    {
+      "grid": 349,
+      "component": 2
+    },
+    {
+      "grid": 350,
+      "component": 1
+    },
+    {
+      "grid": 350,
+      "component": 2
+    },
+    {
+      "grid": 351,
+      "component": 1
+    },
+    {
+      "grid": 351,
+      "component": 2
+    },
+    {
+      "grid": 352,
+      "component": 1
+    },
+    {
+      "grid": 352,
+      "component": 2
+    },
+    {
+      "grid": 353,
+      "component": 1
+    },
+    {
+      "grid": 353,
+      "component": 2
+    },
+    {
+      "grid": 354,
+      "component": 1
+    },
+    {
+      "grid": 354,
+      "component": 2
+    },
+    {
+      "grid": 355,
+      "component": 1
+    },
+    {
+      "grid": 355,
+      "component": 2
+    },
+    {
+      "grid": 356,
+      "component": 1
+    },
+    {
+      "grid": 356,
+      "component": 2
+    },
+    {
+      "grid": 357,
+      "component": 1
+    },
+    {
+      "grid": 357,
+      "component": 2
+    },
+    {
+      "grid": 358,
+      "component": 1
+    },
+    {
+      "grid": 358,
+      "component": 2
+    },
+    {
+      "grid": 359,
+      "component": 1
+    },
+    {
+      "grid": 359,
+      "component": 2
+    },
+    {
+      "grid": 360,
+      "component": 1
+    },
+    {
+      "grid": 360,
+      "component": 2
+    },
+    {
+      "grid": 361,
+      "component": 1
+    },
+    {
+      "grid": 361,
+      "component": 2
+    },
+    {
+      "grid": 362,
+      "component": 1
+    },
+    {
+      "grid": 362,
+      "component": 2
+    },
+    {
+      "grid": 363,
+      "component": 1
+    },
+    {
+      "grid": 363,
+      "component": 2
+    },
+    {
+      "grid": 364,
+      "component": 1
+    },
+    {
+      "grid": 364,
+      "component": 2
+    },
+    {
+      "grid": 365,
+      "component": 1
+    },
+    {
+      "grid": 365,
+      "component": 2
+    },
+    {
+      "grid": 366,
+      "component": 1
+    },
+    {
+      "grid": 366,
+      "component": 2
+    },
+    {
+      "grid": 367,
+      "component": 1
+    },
+    {
+      "grid": 367,
+      "component": 2
+    },
+    {
+      "grid": 368,
+      "component": 1
+    },
+    {
+      "grid": 368,
+      "component": 2
+    },
+    {
+      "grid": 394,
+      "component": 1
+    },
+    {
+      "grid": 394,
+      "component": 2
+    },
+    {
+      "grid": 395,
+      "component": 1
+    },
+    {
+      "grid": 395,
+      "component": 2
+    },
+    {
+      "grid": 396,
+      "component": 1
+    },
+    {
+      "grid": 396,
+      "component": 2
+    },
+    {
+      "grid": 397,
+      "component": 1
+    },
+    {
+      "grid": 397,
+      "component": 2
+    },
+    {
+      "grid": 398,
+      "component": 1
+    },
+    {
+      "grid": 398,
+      "component": 2
+    },
+    {
+      "grid": 399,
+      "component": 1
+    },
+    {
+      "grid": 399,
+      "component": 2
+    },
+    {
+      "grid": 400,
+      "component": 1
+    },
+    {
+      "grid": 400,
+      "component": 2
+    },
+    {
+      "grid": 401,
+      "component": 1
+    },
+    {
+      "grid": 401,
+      "component": 2
+    },
+    {
+      "grid": 402,
+      "component": 1
+    },
+    {
+      "grid": 402,
+      "component": 2
+    },
+    {
+      "grid": 403,
+      "component": 1
+    },
+    {
+      "grid": 403,
+      "component": 2
+    },
+    {
+      "grid": 404,
+      "component": 1
+    },
+    {
+      "grid": 404,
+      "component": 2
+    },
+    {
+      "grid": 405,
+      "component": 1
+    },
+    {
+      "grid": 405,
+      "component": 2
+    },
+    {
+      "grid": 406,
+      "component": 1
+    },
+    {
+      "grid": 406,
+      "component": 2
+    },
+    {
+      "grid": 407,
+      "component": 1
+    },
+    {
+      "grid": 407,
+      "component": 2
+    },
+    {
+      "grid": 408,
+      "component": 1
+    },
+    {
+      "grid": 408,
+      "component": 2
+    },
+    {
+      "grid": 409,
+      "component": 1
+    },
+    {
+      "grid": 409,
+      "component": 2
+    },
+    {
+      "grid": 410,
+      "component": 1
+    },
+    {
+      "grid": 410,
+      "component": 2
+    },
+    {
+      "grid": 411,
+      "component": 1
+    },
+    {
+      "grid": 411,
+      "component": 2
+    },
+    {
+      "grid": 412,
+      "component": 1
+    },
+    {
+      "grid": 412,
+      "component": 2
+    },
+    {
+      "grid": 413,
+      "component": 1
+    },
+    {
+      "grid": 413,
+      "component": 2
+    },
+    {
+      "grid": 414,
+      "component": 1
+    },
+    {
+      "grid": 414,
+      "component": 2
+    },
+    {
+      "grid": 415,
+      "component": 1
+    },
+    {
+      "grid": 415,
+      "component": 2
+    },
+    {
+      "grid": 416,
+      "component": 1
+    },
+    {
+      "grid": 416,
+      "component": 2
+    },
+    {
+      "grid": 417,
+      "component": 1
+    },
+    {
+      "grid": 417,
+      "component": 2
+    },
+    {
+      "grid": 443,
+      "component": 1
+    },
+    {
+      "grid": 443,
+      "component": 2
+    },
+    {
+      "grid": 444,
+      "component": 1
+    },
+    {
+      "grid": 444,
+      "component": 2
+    },
+    {
+      "grid": 445,
+      "component": 1
+    },
+    {
+      "grid": 445,
+      "component": 2
+    },
+    {
+      "grid": 446,
+      "component": 1
+    },
+    {
+      "grid": 446,
+      "component": 2
+    },
+    {
+      "grid": 447,
+      "component": 1
+    },
+    {
+      "grid": 447,
+      "component": 2
+    },
+    {
+      "grid": 448,
+      "component": 1
+    },
+    {
+      "grid": 448,
+      "component": 2
+    },
+    {
+      "grid": 449,
+      "component": 1
+    },
+    {
+      "grid": 449,
+      "component": 2
+    },
+    {
+      "grid": 450,
+      "component": 1
+    },
+    {
+      "grid": 450,
+      "component": 2
+    },
+    {
+      "grid": 451,
+      "component": 1
+    },
+    {
+      "grid": 451,
+      "component": 2
+    },
+    {
+      "grid": 452,
+      "component": 1
+    },
+    {
+      "grid": 452,
+      "component": 2
+    },
+    {
+      "grid": 453,
+      "component": 1
+    },
+    {
+      "grid": 453,
+      "component": 2
+    },
+    {
+      "grid": 454,
+      "component": 1
+    },
+    {
+      "grid": 454,
+      "component": 2
+    },
+    {
+      "grid": 455,
+      "component": 1
+    },
+    {
+      "grid": 455,
+      "component": 2
+    },
+    {
+      "grid": 456,
+      "component": 1
+    },
+    {
+      "grid": 456,
+      "component": 2
+    },
+    {
+      "grid": 457,
+      "component": 1
+    },
+    {
+      "grid": 457,
+      "component": 2
+    },
+    {
+      "grid": 458,
+      "component": 1
+    },
+    {
+      "grid": 458,
+      "component": 2
+    },
+    {
+      "grid": 459,
+      "component": 1
+    },
+    {
+      "grid": 459,
+      "component": 2
+    },
+    {
+      "grid": 460,
+      "component": 1
+    },
+    {
+      "grid": 460,
+      "component": 2
+    },
+    {
+      "grid": 461,
+      "component": 1
+    },
+    {
+      "grid": 461,
+      "component": 2
+    },
+    {
+      "grid": 462,
+      "component": 1
+    },
+    {
+      "grid": 462,
+      "component": 2
+    },
+    {
+      "grid": 463,
+      "component": 1
+    },
+    {
+      "grid": 463,
+      "component": 2
+    },
+    {
+      "grid": 464,
+      "component": 1
+    },
+    {
+      "grid": 464,
+      "component": 2
+    },
+    {
+      "grid": 465,
+      "component": 1
+    },
+    {
+      "grid": 465,
+      "component": 2
+    },
+    {
+      "grid": 466,
+      "component": 1
+    },
+    {
+      "grid": 466,
+      "component": 2
+    },
+    {
+      "grid": 492,
+      "component": 1
+    },
+    {
+      "grid": 492,
+      "component": 2
+    },
+    {
+      "grid": 493,
+      "component": 1
+    },
+    {
+      "grid": 493,
+      "component": 2
+    },
+    {
+      "grid": 494,
+      "component": 1
+    },
+    {
+      "grid": 494,
+      "component": 2
+    },
+    {
+      "grid": 495,
+      "component": 1
+    },
+    {
+      "grid": 495,
+      "component": 2
+    },
+    {
+      "grid": 496,
+      "component": 1
+    },
+    {
+      "grid": 496,
+      "component": 2
+    },
+    {
+      "grid": 497,
+      "component": 1
+    },
+    {
+      "grid": 497,
+      "component": 2
+    },
+    {
+      "grid": 498,
+      "component": 1
+    },
+    {
+      "grid": 498,
+      "component": 2
+    },
+    {
+      "grid": 499,
+      "component": 1
+    },
+    {
+      "grid": 499,
+      "component": 2
+    },
+    {
+      "grid": 500,
+      "component": 1
+    },
+    {
+      "grid": 500,
+      "component": 2
+    },
+    {
+      "grid": 501,
+      "component": 1
+    },
+    {
+      "grid": 501,
+      "component": 2
+    },
+    {
+      "grid": 502,
+      "component": 1
+    },
+    {
+      "grid": 502,
+      "component": 2
+    },
+    {
+      "grid": 503,
+      "component": 1
+    },
+    {
+      "grid": 503,
+      "component": 2
+    },
+    {
+      "grid": 504,
+      "component": 1
+    },
+    {
+      "grid": 504,
+      "component": 2
+    },
+    {
+      "grid": 505,
+      "component": 1
+    },
+    {
+      "grid": 505,
+      "component": 2
+    },
+    {
+      "grid": 506,
+      "component": 1
+    },
+    {
+      "grid": 506,
+      "component": 2
+    },
+    {
+      "grid": 507,
+      "component": 1
+    },
+    {
+      "grid": 507,
+      "component": 2
+    },
+    {
+      "grid": 508,
+      "component": 1
+    },
+    {
+      "grid": 508,
+      "component": 2
+    },
+    {
+      "grid": 509,
+      "component": 1
+    },
+    {
+      "grid": 509,
+      "component": 2
+    },
+    {
+      "grid": 510,
+      "component": 1
+    },
+    {
+      "grid": 510,
+      "component": 2
+    },
+    {
+      "grid": 511,
+      "component": 1
+    },
+    {
+      "grid": 511,
+      "component": 2
+    },
+    {
+      "grid": 512,
+      "component": 1
+    },
+    {
+      "grid": 512,
+      "component": 2
+    },
+    {
+      "grid": 513,
+      "component": 1
+    },
+    {
+      "grid": 513,
+      "component": 2
+    },
+    {
+      "grid": 514,
+      "component": 1
+    },
+    {
+      "grid": 514,
+      "component": 2
+    },
+    {
+      "grid": 515,
+      "component": 1
+    },
+    {
+      "grid": 515,
+      "component": 2
+    },
+    {
+      "grid": 541,
+      "component": 1
+    },
+    {
+      "grid": 541,
+      "component": 2
+    },
+    {
+      "grid": 542,
+      "component": 1
+    },
+    {
+      "grid": 542,
+      "component": 2
+    },
+    {
+      "grid": 543,
+      "component": 1
+    },
+    {
+      "grid": 543,
+      "component": 2
+    },
+    {
+      "grid": 544,
+      "component": 1
+    },
+    {
+      "grid": 544,
+      "component": 2
+    },
+    {
+      "grid": 545,
+      "component": 1
+    },
+    {
+      "grid": 545,
+      "component": 2
+    },
+    {
+      "grid": 546,
+      "component": 1
+    },
+    {
+      "grid": 546,
+      "component": 2
+    },
+    {
+      "grid": 547,
+      "component": 1
+    },
+    {
+      "grid": 547,
+      "component": 2
+    },
+    {
+      "grid": 548,
+      "component": 1
+    },
+    {
+      "grid": 548,
+      "component": 2
+    },
+    {
+      "grid": 549,
+      "component": 1
+    },
+    {
+      "grid": 549,
+      "component": 2
+    },
+    {
+      "grid": 550,
+      "component": 1
+    },
+    {
+      "grid": 550,
+      "component": 2
+    },
+    {
+      "grid": 551,
+      "component": 1
+    },
+    {
+      "grid": 551,
+      "component": 2
+    },
+    {
+      "grid": 552,
+      "component": 1
+    },
+    {
+      "grid": 552,
+      "component": 2
+    },
+    {
+      "grid": 553,
+      "component": 1
+    },
+    {
+      "grid": 553,
+      "component": 2
+    },
+    {
+      "grid": 554,
+      "component": 1
+    },
+    {
+      "grid": 554,
+      "component": 2
+    },
+    {
+      "grid": 555,
+      "component": 1
+    },
+    {
+      "grid": 555,
+      "component": 2
+    },
+    {
+      "grid": 556,
+      "component": 1
+    },
+    {
+      "grid": 556,
+      "component": 2
+    },
+    {
+      "grid": 557,
+      "component": 1
+    },
+    {
+      "grid": 557,
+      "component": 2
+    },
+    {
+      "grid": 558,
+      "component": 1
+    },
+    {
+      "grid": 558,
+      "component": 2
+    },
+    {
+      "grid": 559,
+      "component": 1
+    },
+    {
+      "grid": 559,
+      "component": 2
+    },
+    {
+      "grid": 560,
+      "component": 1
+    },
+    {
+      "grid": 560,
+      "component": 2
+    },
+    {
+      "grid": 561,
+      "component": 1
+    },
+    {
+      "grid": 561,
+      "component": 2
+    },
+    {
+      "grid": 562,
+      "component": 1
+    },
+    {
+      "grid": 562,
+      "component": 2
+    },
+    {
+      "grid": 563,
+      "component": 1
+    },
+    {
+      "grid": 563,
+      "component": 2
+    },
+    {
+      "grid": 564,
+      "component": 1
+    },
+    {
+      "grid": 564,
+      "component": 2
+    },
+    {
+      "grid": 590,
+      "component": 1
+    },
+    {
+      "grid": 590,
+      "component": 2
+    },
+    {
+      "grid": 591,
+      "component": 1
+    },
+    {
+      "grid": 591,
+      "component": 2
+    },
+    {
+      "grid": 592,
+      "component": 1
+    },
+    {
+      "grid": 592,
+      "component": 2
+    },
+    {
+      "grid": 593,
+      "component": 1
+    },
+    {
+      "grid": 593,
+      "component": 2
+    },
+    {
+      "grid": 594,
+      "component": 1
+    },
+    {
+      "grid": 594,
+      "component": 2
+    },
+    {
+      "grid": 595,
+      "component": 1
+    },
+    {
+      "grid": 595,
+      "component": 2
+    },
+    {
+      "grid": 596,
+      "component": 1
+    },
+    {
+      "grid": 596,
+      "component": 2
+    },
+    {
+      "grid": 597,
+      "component": 1
+    },
+    {
+      "grid": 597,
+      "component": 2
+    },
+    {
+      "grid": 598,
+      "component": 1
+    },
+    {
+      "grid": 598,
+      "component": 2
+    },
+    {
+      "grid": 599,
+      "component": 1
+    },
+    {
+      "grid": 599,
+      "component": 2
+    },
+    {
+      "grid": 600,
+      "component": 1
+    },
+    {
+      "grid": 600,
+      "component": 2
+    },
+    {
+      "grid": 601,
+      "component": 1
+    },
+    {
+      "grid": 601,
+      "component": 2
+    },
+    {
+      "grid": 602,
+      "component": 1
+    },
+    {
+      "grid": 602,
+      "component": 2
+    },
+    {
+      "grid": 603,
+      "component": 1
+    },
+    {
+      "grid": 603,
+      "component": 2
+    },
+    {
+      "grid": 604,
+      "component": 1
+    },
+    {
+      "grid": 604,
+      "component": 2
+    },
+    {
+      "grid": 605,
+      "component": 1
+    },
+    {
+      "grid": 605,
+      "component": 2
+    },
+    {
+      "grid": 606,
+      "component": 1
+    },
+    {
+      "grid": 606,
+      "component": 2
+    },
+    {
+      "grid": 607,
+      "component": 1
+    },
+    {
+      "grid": 607,
+      "component": 2
+    },
+    {
+      "grid": 608,
+      "component": 1
+    },
+    {
+      "grid": 608,
+      "component": 2
+    },
+    {
+      "grid": 609,
+      "component": 1
+    },
+    {
+      "grid": 609,
+      "component": 2
+    },
+    {
+      "grid": 610,
+      "component": 1
+    },
+    {
+      "grid": 610,
+      "component": 2
+    },
+    {
+      "grid": 611,
+      "component": 1
+    },
+    {
+      "grid": 611,
+      "component": 2
+    },
+    {
+      "grid": 612,
+      "component": 1
+    },
+    {
+      "grid": 612,
+      "component": 2
+    },
+    {
+      "grid": 613,
+      "component": 1
+    },
+    {
+      "grid": 613,
+      "component": 2
+    },
+    {
+      "grid": 639,
+      "component": 1
+    },
+    {
+      "grid": 639,
+      "component": 2
+    },
+    {
+      "grid": 640,
+      "component": 1
+    },
+    {
+      "grid": 640,
+      "component": 2
+    },
+    {
+      "grid": 641,
+      "component": 1
+    },
+    {
+      "grid": 641,
+      "component": 2
+    },
+    {
+      "grid": 642,
+      "component": 1
+    },
+    {
+      "grid": 642,
+      "component": 2
+    },
+    {
+      "grid": 643,
+      "component": 1
+    },
+    {
+      "grid": 643,
+      "component": 2
+    },
+    {
+      "grid": 644,
+      "component": 1
+    },
+    {
+      "grid": 644,
+      "component": 2
+    },
+    {
+      "grid": 645,
+      "component": 1
+    },
+    {
+      "grid": 645,
+      "component": 2
+    },
+    {
+      "grid": 646,
+      "component": 1
+    },
+    {
+      "grid": 646,
+      "component": 2
+    },
+    {
+      "grid": 647,
+      "component": 1
+    },
+    {
+      "grid": 647,
+      "component": 2
+    },
+    {
+      "grid": 648,
+      "component": 1
+    },
+    {
+      "grid": 648,
+      "component": 2
+    },
+    {
+      "grid": 649,
+      "component": 1
+    },
+    {
+      "grid": 649,
+      "component": 2
+    },
+    {
+      "grid": 650,
+      "component": 1
+    },
+    {
+      "grid": 650,
+      "component": 2
+    },
+    {
+      "grid": 651,
+      "component": 1
+    },
+    {
+      "grid": 651,
+      "component": 2
+    },
+    {
+      "grid": 652,
+      "component": 1
+    },
+    {
+      "grid": 652,
+      "component": 2
+    },
+    {
+      "grid": 653,
+      "component": 1
+    },
+    {
+      "grid": 653,
+      "component": 2
+    },
+    {
+      "grid": 654,
+      "component": 1
+    },
+    {
+      "grid": 654,
+      "component": 2
+    },
+    {
+      "grid": 655,
+      "component": 1
+    },
+    {
+      "grid": 655,
+      "component": 2
+    },
+    {
+      "grid": 656,
+      "component": 1
+    },
+    {
+      "grid": 656,
+      "component": 2
+    },
+    {
+      "grid": 657,
+      "component": 1
+    },
+    {
+      "grid": 657,
+      "component": 2
+    },
+    {
+      "grid": 658,
+      "component": 1
+    },
+    {
+      "grid": 658,
+      "component": 2
+    },
+    {
+      "grid": 659,
+      "component": 1
+    },
+    {
+      "grid": 659,
+      "component": 2
+    },
+    {
+      "grid": 660,
+      "component": 1
+    },
+    {
+      "grid": 660,
+      "component": 2
+    },
+    {
+      "grid": 661,
+      "component": 1
+    },
+    {
+      "grid": 661,
+      "component": 2
+    },
+    {
+      "grid": 662,
+      "component": 1
+    },
+    {
+      "grid": 662,
+      "component": 2
+    },
+    {
+      "grid": 688,
+      "component": 1
+    },
+    {
+      "grid": 688,
+      "component": 2
+    },
+    {
+      "grid": 689,
+      "component": 1
+    },
+    {
+      "grid": 689,
+      "component": 2
+    },
+    {
+      "grid": 690,
+      "component": 1
+    },
+    {
+      "grid": 690,
+      "component": 2
+    },
+    {
+      "grid": 691,
+      "component": 1
+    },
+    {
+      "grid": 691,
+      "component": 2
+    },
+    {
+      "grid": 692,
+      "component": 1
+    },
+    {
+      "grid": 692,
+      "component": 2
+    },
+    {
+      "grid": 693,
+      "component": 1
+    },
+    {
+      "grid": 693,
+      "component": 2
+    },
+    {
+      "grid": 694,
+      "component": 1
+    },
+    {
+      "grid": 694,
+      "component": 2
+    },
+    {
+      "grid": 695,
+      "component": 1
+    },
+    {
+      "grid": 695,
+      "component": 2
+    },
+    {
+      "grid": 696,
+      "component": 1
+    },
+    {
+      "grid": 696,
+      "component": 2
+    },
+    {
+      "grid": 697,
+      "component": 1
+    },
+    {
+      "grid": 697,
+      "component": 2
+    },
+    {
+      "grid": 698,
+      "component": 1
+    },
+    {
+      "grid": 698,
+      "component": 2
+    },
+    {
+      "grid": 699,
+      "component": 1
+    },
+    {
+      "grid": 699,
+      "component": 2
+    },
+    {
+      "grid": 700,
+      "component": 1
+    },
+    {
+      "grid": 700,
+      "component": 2
+    },
+    {
+      "grid": 701,
+      "component": 1
+    },
+    {
+      "grid": 701,
+      "component": 2
+    },
+    {
+      "grid": 702,
+      "component": 1
+    },
+    {
+      "grid": 702,
+      "component": 2
+    },
+    {
+      "grid": 703,
+      "component": 1
+    },
+    {
+      "grid": 703,
+      "component": 2
+    },
+    {
+      "grid": 704,
+      "component": 1
+    },
+    {
+      "grid": 704,
+      "component": 2
+    },
+    {
+      "grid": 705,
+      "component": 1
+    },
+    {
+      "grid": 705,
+      "component": 2
+    },
+    {
+      "grid": 706,
+      "component": 1
+    },
+    {
+      "grid": 706,
+      "component": 2
+    },
+    {
+      "grid": 707,
+      "component": 1
+    },
+    {
+      "grid": 707,
+      "component": 2
+    },
+    {
+      "grid": 708,
+      "component": 1
+    },
+    {
+      "grid": 708,
+      "component": 2
+    },
+    {
+      "grid": 709,
+      "component": 1
+    },
+    {
+      "grid": 709,
+      "component": 2
+    },
+    {
+      "grid": 710,
+      "component": 1
+    },
+    {
+      "grid": 710,
+      "component": 2
+    },
+    {
+      "grid": 711,
+      "component": 1
+    },
+    {
+      "grid": 711,
+      "component": 2
+    },
+    {
+      "grid": 737,
+      "component": 1
+    },
+    {
+      "grid": 737,
+      "component": 2
+    },
+    {
+      "grid": 738,
+      "component": 1
+    },
+    {
+      "grid": 738,
+      "component": 2
+    },
+    {
+      "grid": 739,
+      "component": 1
+    },
+    {
+      "grid": 739,
+      "component": 2
+    },
+    {
+      "grid": 740,
+      "component": 1
+    },
+    {
+      "grid": 740,
+      "component": 2
+    },
+    {
+      "grid": 741,
+      "component": 1
+    },
+    {
+      "grid": 741,
+      "component": 2
+    },
+    {
+      "grid": 742,
+      "component": 1
+    },
+    {
+      "grid": 742,
+      "component": 2
+    },
+    {
+      "grid": 743,
+      "component": 1
+    },
+    {
+      "grid": 743,
+      "component": 2
+    },
+    {
+      "grid": 744,
+      "component": 1
+    },
+    {
+      "grid": 744,
+      "component": 2
+    },
+    {
+      "grid": 745,
+      "component": 1
+    },
+    {
+      "grid": 745,
+      "component": 2
+    },
+    {
+      "grid": 746,
+      "component": 1
+    },
+    {
+      "grid": 746,
+      "component": 2
+    },
+    {
+      "grid": 747,
+      "component": 1
+    },
+    {
+      "grid": 747,
+      "component": 2
+    },
+    {
+      "grid": 748,
+      "component": 1
+    },
+    {
+      "grid": 748,
+      "component": 2
+    },
+    {
+      "grid": 749,
+      "component": 1
+    },
+    {
+      "grid": 749,
+      "component": 2
+    },
+    {
+      "grid": 750,
+      "component": 1
+    },
+    {
+      "grid": 750,
+      "component": 2
+    },
+    {
+      "grid": 751,
+      "component": 1
+    },
+    {
+      "grid": 751,
+      "component": 2
+    },
+    {
+      "grid": 752,
+      "component": 1
+    },
+    {
+      "grid": 752,
+      "component": 2
+    },
+    {
+      "grid": 753,
+      "component": 1
+    },
+    {
+      "grid": 753,
+      "component": 2
+    },
+    {
+      "grid": 754,
+      "component": 1
+    },
+    {
+      "grid": 754,
+      "component": 2
+    },
+    {
+      "grid": 755,
+      "component": 1
+    },
+    {
+      "grid": 755,
+      "component": 2
+    },
+    {
+      "grid": 756,
+      "component": 1
+    },
+    {
+      "grid": 756,
+      "component": 2
+    },
+    {
+      "grid": 757,
+      "component": 1
+    },
+    {
+      "grid": 757,
+      "component": 2
+    },
+    {
+      "grid": 758,
+      "component": 1
+    },
+    {
+      "grid": 758,
+      "component": 2
+    },
+    {
+      "grid": 759,
+      "component": 1
+    },
+    {
+      "grid": 759,
+      "component": 2
+    },
+    {
+      "grid": 760,
+      "component": 1
+    },
+    {
+      "grid": 760,
+      "component": 2
+    },
+    {
+      "grid": 786,
+      "component": 1
+    },
+    {
+      "grid": 786,
+      "component": 2
+    },
+    {
+      "grid": 787,
+      "component": 1
+    },
+    {
+      "grid": 787,
+      "component": 2
+    },
+    {
+      "grid": 788,
+      "component": 1
+    },
+    {
+      "grid": 788,
+      "component": 2
+    },
+    {
+      "grid": 789,
+      "component": 1
+    },
+    {
+      "grid": 789,
+      "component": 2
+    },
+    {
+      "grid": 790,
+      "component": 1
+    },
+    {
+      "grid": 790,
+      "component": 2
+    },
+    {
+      "grid": 791,
+      "component": 1
+    },
+    {
+      "grid": 791,
+      "component": 2
+    },
+    {
+      "grid": 792,
+      "component": 1
+    },
+    {
+      "grid": 792,
+      "component": 2
+    },
+    {
+      "grid": 793,
+      "component": 1
+    },
+    {
+      "grid": 793,
+      "component": 2
+    },
+    {
+      "grid": 794,
+      "component": 1
+    },
+    {
+      "grid": 794,
+      "component": 2
+    },
+    {
+      "grid": 795,
+      "component": 1
+    },
+    {
+      "grid": 795,
+      "component": 2
+    },
+    {
+      "grid": 796,
+      "component": 1
+    },
+    {
+      "grid": 796,
+      "component": 2
+    },
+    {
+      "grid": 797,
+      "component": 1
+    },
+    {
+      "grid": 797,
+      "component": 2
+    },
+    {
+      "grid": 798,
+      "component": 1
+    },
+    {
+      "grid": 798,
+      "component": 2
+    },
+    {
+      "grid": 799,
+      "component": 1
+    },
+    {
+      "grid": 799,
+      "component": 2
+    },
+    {
+      "grid": 800,
+      "component": 1
+    },
+    {
+      "grid": 800,
+      "component": 2
+    },
+    {
+      "grid": 801,
+      "component": 1
+    },
+    {
+      "grid": 801,
+      "component": 2
+    },
+    {
+      "grid": 802,
+      "component": 1
+    },
+    {
+      "grid": 802,
+      "component": 2
+    },
+    {
+      "grid": 803,
+      "component": 1
+    },
+    {
+      "grid": 803,
+      "component": 2
+    },
+    {
+      "grid": 804,
+      "component": 1
+    },
+    {
+      "grid": 804,
+      "component": 2
+    },
+    {
+      "grid": 805,
+      "component": 1
+    },
+    {
+      "grid": 805,
+      "component": 2
+    },
+    {
+      "grid": 806,
+      "component": 1
+    },
+    {
+      "grid": 806,
+      "component": 2
+    },
+    {
+      "grid": 807,
+      "component": 1
+    },
+    {
+      "grid": 807,
+      "component": 2
+    },
+    {
+      "grid": 808,
+      "component": 1
+    },
+    {
+      "grid": 808,
+      "component": 2
+    },
+    {
+      "grid": 809,
+      "component": 1
+    },
+    {
+      "grid": 809,
+      "component": 2
+    }
+  ],
+  "load_points": [
+    {
+      "name": "interface",
+      "grid": 417,
+      "component": 2,
+      "where": "B-set degree of freedom",
+      "recovery_row": 431
+    }
+  ],
+  "bset_indices": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "bset_grid_xyz": {
+    "25": {
+      "x": 0.3,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "74": {
+      "x": 0.3,
+      "y": 0.015,
+      "z": 0.0
+    },
+    "123": {
+      "x": 0.3,
+      "y": 0.03,
+      "z": 0.0
+    },
+    "172": {
+      "x": 0.3,
+      "y": 0.045,
+      "z": 0.0
+    },
+    "221": {
+      "x": 0.3,
+      "y": 0.06,
+      "z": 0.0
+    },
+    "270": {
+      "x": 0.3,
+      "y": 0.075,
+      "z": 0.0
+    },
+    "319": {
+      "x": 0.3,
+      "y": 0.09,
+      "z": 0.0
+    },
+    "368": {
+      "x": 0.3,
+      "y": 0.105,
+      "z": 0.0
+    },
+    "417": {
+      "x": 0.3,
+      "y": 0.12,
+      "z": 0.0
+    },
+    "466": {
+      "x": 0.3,
+      "y": 0.135,
+      "z": 0.0
+    },
+    "515": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.0
+    },
+    "564": {
+      "x": 0.3,
+      "y": 0.16499999999999998,
+      "z": 0.0
+    },
+    "613": {
+      "x": 0.3,
+      "y": 0.18,
+      "z": 0.0
+    },
+    "662": {
+      "x": 0.3,
+      "y": 0.195,
+      "z": 0.0
+    },
+    "711": {
+      "x": 0.3,
+      "y": 0.21,
+      "z": 0.0
+    },
+    "760": {
+      "x": 0.3,
+      "y": 0.22499999999999998,
+      "z": 0.0
+    },
+    "809": {
+      "x": 0.3,
+      "y": 0.24,
+      "z": 0.0
+    }
+  }
+}
