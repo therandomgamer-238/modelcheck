@@ -150,14 +150,15 @@ def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
     assert "polynomial_interface_frequency_error" in baselines.detail
 
 
-def test_shocksat_load_residual_recovers_local_force():
+def test_shocksat_physical_patch_recovers_local_force():
     delivery = read_delivery(SHOCKSAT)
-    assert delivery.default_load_residual == "boundary"
-    basis = load_residual_interface_basis(delivery, 24)
-    assert basis.shape == (1716, 25)
+    assert delivery.default_patch_grids == 81
+    assert delivery.default_load_residual is None
+    patch = nearest_bset_patch(delivery, 81)
+    assert len({grid for grid, _component in patch}) == 81
     report = check_delivery(delivery, 24, cutoff_hz=150.0)
     assert report.passed
-    assert report.reduced_dof == 73
+    assert report.reduced_dof == 558
     recovery = next(case for case in report.cases if case.name == "recovery")
     boundary = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "boundary")
     interior = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "interior")
@@ -165,8 +166,19 @@ def test_shocksat_load_residual_recovers_local_force():
     assert interior["force_frf_rms_error"] < 0.10
     assert recovery.detail["force"].startswith("load transformation")
     assert recovery.detail["bset_displacement"].startswith("expanded")
-    patch = nearest_bset_patch(delivery, 81)
-    assert len({grid for grid, _component in patch}) == 81
+    residual = check_delivery(delivery, 24, cutoff_hz=150.0, patch_grids=0, load_residual="boundary")
+    assert residual.reduced_dof == 73
+    residual_recovery = next(case for case in residual.cases if case.name == "recovery")
+    residual_boundary = next(
+        item for item in residual_recovery.detail["load_points"] if item["load_point"]["name"] == "boundary"
+    )
+    residual_interior = next(
+        item for item in residual_recovery.detail["load_points"] if item["load_point"]["name"] == "interior"
+    )
+    assert residual_boundary["force_frf_rms_error"] < 0.10
+    assert residual_interior["force_frf_rms_error"] < 0.10
+    basis = load_residual_interface_basis(delivery, 24)
+    assert basis.shape == (1716, 25)
 
 
 def test_cli_reduce_writes_matrices_and_identities(tmp_path):
