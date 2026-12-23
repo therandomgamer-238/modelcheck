@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Preflight checks and batch reductions for vibration time histories."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "numpy>=2.5.5",
     "scipy>=1.18.1",

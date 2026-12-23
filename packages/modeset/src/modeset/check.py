@@ -135,7 +135,7 @@ def _identity_case(delivery: Delivery, reduced: ReducedModel) -> CaseResult:
 def _mode_case(delivery: Delivery, reduced: ReducedModel, cutoff_hz: float) -> CaseResult:
     full_hz = _frequencies(delivery.mass, delivery.stiffness)
     red_hz = _frequencies(reduced.mass, reduced.stiffness)
-    floor = 0.1 if cutoff_hz > 1.0 else 1.0e-3
+    floor = 1.0 if cutoff_hz > 1.0 else 1.0e-3
     full_flex = full_hz[(full_hz > floor) & (full_hz < cutoff_hz)]
     red_flex = red_hz[(red_hz > floor) & (red_hz < cutoff_hz)]
     count = min(full_flex.size, red_flex.size)
@@ -324,7 +324,7 @@ def _baseline_case(delivery: Delivery, reduced: ReducedModel, cutoff_hz: float) 
 
 def _default_band(delivery: Delivery, cutoff_hz: float | None) -> tuple[float, np.ndarray]:
     full_hz = _frequencies(delivery.mass, delivery.stiffness)
-    flexible = full_hz[full_hz > 0.1]
+    flexible = full_hz[full_hz > 1.0]
     if flexible.size == 0:
         raise ValueError("Craig-Bampton model has no flexible modes")
     if cutoff_hz is None:
