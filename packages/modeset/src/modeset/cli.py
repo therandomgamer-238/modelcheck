@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from modeset.check import check_delivery
+from modeset.couple import check_coupled_deliveries, couple_deliveries, write_coupled_delivery
 from modeset.delivery import read_delivery
 from modeset.reduce import load_residual_interface_basis, nearest_bset_patch, reduce_bset, write_reduced_delivery
 
@@ -25,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="modeset",
-        description="Reduce a delivered Craig-Bampton B-set and recover physical interface quantities.",
+        description="Reduce a delivered Craig-Bampton B-set, couple two deliveries, and recover physical interface quantities.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -88,6 +89,23 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Add B-set residual vectors for named load points: boundary, interior, or both. Uses the delivery default when omitted. Pass none to disable.",
     )
     check_cmd.set_defaults(handler=_cmd_check)
+
+    couple_cmd = sub.add_parser("couple", help="Couple two deliveries on a shared B-set and write the reduced model.")
+    couple_cmd.add_argument("left", type=Path, help="First Craig-Bampton delivery directory.")
+    couple_cmd.add_argument("right", type=Path, help="Second Craig-Bampton delivery directory.")
+    couple_cmd.add_argument("--modes", type=int, required=True, help="Shared characteristic constraint modes to keep.")
+    couple_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    couple_cmd.set_defaults(handler=_cmd_couple)
+
+    check_couple_cmd = sub.add_parser(
+        "check-couple",
+        help="Couple two deliveries and check frequencies, B-set displacement, and interface force.",
+    )
+    check_couple_cmd.add_argument("left", type=Path, help="First Craig-Bampton delivery directory.")
+    check_couple_cmd.add_argument("right", type=Path, help="Second Craig-Bampton delivery directory.")
+    check_couple_cmd.add_argument("--modes", type=int, required=True, help="Shared characteristic constraint modes to keep.")
+    check_couple_cmd.add_argument("--out", type=Path, default=None, help="Write the JSON report.")
+    check_couple_cmd.set_defaults(handler=_cmd_check_couple)
 
     read_cmd = sub.add_parser("read", help="Print the delivery identities.")
     read_cmd.add_argument("delivery", type=Path)
@@ -178,6 +196,51 @@ def _cmd_check(args: argparse.Namespace) -> int:
     }
     print(json.dumps(summary, indent=2))
     return 0 if report.passed else 1
+
+
+def _cmd_couple(args: argparse.Namespace) -> int:
+    left = read_delivery(args.left)
+    right = read_delivery(args.right)
+    coupled = couple_deliveries(left, right, args.modes)
+    write_coupled_delivery(coupled, args.out)
+    print(
+        json.dumps(
+            {
+                "left": str(args.left),
+                "right": str(args.right),
+                "physical_bset": coupled.physical.n_bset,
+                "interface_modes": coupled.n_interface_kept,
+                "craig_bampton_dof": coupled.physical.ndof,
+                "reduced_dof": coupled.ndof,
+                "out": str(args.out),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_check_couple(args: argparse.Namespace) -> int:
+    left = read_delivery(args.left)
+    right = read_delivery(args.right)
+    report = check_coupled_deliveries(left, right, args.modes)
+    text = json.dumps(report, indent=2)
+    if args.out is not None:
+        args.out.write_text(text)
+    print(
+        json.dumps(
+            {
+                "passed": report["passed"],
+                "reduced_dof": report["reduced_dof"],
+                "max_frequency_error": report["max_frequency_error"],
+                "bset_displacement_relative_error": report["bset_displacement_relative_error"],
+                "left_force_relative_error": report["left_force_relative_error"],
+                "right_force_relative_error": report["right_force_relative_error"],
+            },
+            indent=2,
+        )
+    )
+    return 0 if report["passed"] else 1
 
 
 def _cmd_read(args: argparse.Namespace) -> int:

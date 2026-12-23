@@ -1,6 +1,6 @@
 # modeset
 
-`modeset` reads a delivered Craig-Bampton model, reduces the physical B-set with characteristic constraint modes, and recovers physical interface displacement and force.
+`modeset` reads delivered Craig-Bampton models, reduces the physical B-set with characteristic constraint modes, couples two models on a shared B-set, and recovers physical interface displacement and force.
 
 The solve coordinates can be smaller than the delivered B-set. The reported interface quantities stay physical: B-set displacement from the retained interface modes, and interface force from the delivered load transformation.
 
@@ -13,7 +13,9 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results a
 - **delivery.** Read OP4 mass and stiffness, ASM grids, PCH recovery maps, and identity tables.
 - **reduce.** Characteristic constraint modes and the reduced mass and stiffness.
 - **recover.** Expand the B-set, apply output and load transformations, and project load-point forces.
+- **couple.** Match two deliveries on grid and component, assemble the physical Craig-Bampton model, and reduce both B-sets on one shared interface basis.
 - **check.** Identities, modes with MAC, frequency response, broadband force, recovery, and rigid-interface plus polynomial baselines, each with a written pass or fail.
+- **check-couple.** Compare the reduced coupled model with the unreduced Craig-Bampton assembly: frequencies, physical B-set displacement, and interface force.
 
 A reduced model writes `tb`, the transformation from reduced coordinates back to Craig-Bampton coordinates, and `phib`, the retained interface modes. Physical B-set displacement is `phib` times the interface-mode amplitudes, with any kept physical B-set degrees of freedom copied through. Interface force is the delivered load transformation applied to the expanded Craig-Bampton coordinates and accelerations.
 
@@ -64,10 +66,21 @@ uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 
 
 `check` exits with status 1 when a required case fails.
 
+## Couple two deliveries
+
+Craig-Bampton models are meant to be joined. `couple` matches the physical B-set by grid and component, sets those displacements equal, computes characteristic constraint modes from the assembled interface, and keeps the same interface-mode amplitudes on both sides. Physical B-set displacement is recovered by expanding that shared basis. Interface force on each side is recovered with that delivery's load transformation.
+
+```bash
+uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
+uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_couple_check.json
+```
+
+The two deliveries must name the same B-set grid and component pairs. `check-couple` exits with status 1 when a required case fails.
+
 ## Library
 
 ```python
-from modeset import check_delivery, read_delivery, recover_bset_displacement, recover_force, reduce_bset
+from modeset import check_delivery, couple_deliveries, read_delivery, recover_bset_displacement, recover_force, reduce_bset
 
 delivery = read_delivery("data/craig_bampton_deliveries/shocksat")
 reduced = reduce_bset(delivery, n_keep=24)

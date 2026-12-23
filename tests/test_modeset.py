@@ -204,3 +204,5 @@ def test_published_method_suite_and_license_notices_are_in_the_repo():
     assert (ROOT / "data" / "craig_bampton_deliveries" / "pyyeti_outboard" / "LICENSE.pyyeti.txt").exists()
     assert (ROOT / "data" / "craig_bampton_deliveries" / "shocksat" / "NOTICE.md").exists()
     assert (ROOT / "data" / "craig_bampton_deliveries" / "plate_large_bset" / "NOTICE.md").exists()
+    assert (ROOT / "data" / "craig_bampton_deliveries" / "plate1_cb" / "NOTICE.md").exists()
+    assert (ROOT / "data" / "craig_bampton_deliveries" / "plate2_cb" / "NOTICE.md").exists()

@@ -38,3 +38,13 @@ Directory: `data/craig_bampton_deliveries/plate_large_bset`
 - Notice: `data/craig_bampton_deliveries/plate_large_bset/NOTICE.md`
 
 This OP4 checks a 98 degree-of-freedom B-set delivery path generated from the plate model in this repository.
+
+## Generated plate component deliveries
+
+Directories: `data/craig_bampton_deliveries/plate1_cb` and `data/craig_bampton_deliveries/plate2_cb`
+
+- Source: the two-plate model in this repository
+- License: MIT
+- Notices: `data/craig_bampton_deliveries/plate1_cb/NOTICE.md` and `data/craig_bampton_deliveries/plate2_cb/NOTICE.md`
+
+These OP4 files are the two Craig-Bampton components used by `modeset couple`. Each has a 34 degree-of-freedom interface B-set with matching grid IDs.

@@ -30,3 +30,5 @@ The coupling check reduces each plate on the same interface basis and then share
 ```bash
 uv run python -m proofs.bset_recovery.couple
 ```
+
+The packaged two-delivery path is `modeset couple` and `modeset check-couple`, using `data/craig_bampton_deliveries/plate1_cb` and `data/craig_bampton_deliveries/plate2_cb`.

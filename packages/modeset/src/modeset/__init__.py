@@ -1,6 +1,16 @@
 """Reduce a delivered Craig-Bampton B-set and recover physical interface quantities."""
 
 from modeset.check import CheckReport, check_delivery
+from modeset.couple import (
+    CoupledCraigBampton,
+    CoupledReducedModel,
+    assemble_craig_bampton,
+    check_coupled_deliveries,
+    couple_deliveries,
+    expand_coupled_bset,
+    recover_coupled_force,
+    write_coupled_delivery,
+)
 from modeset.delivery import Delivery, LoadPoint, read_delivery
 from modeset.recover import (
     expand_bset,
@@ -20,10 +30,18 @@ from modeset.reduce import (
 
 __all__ = [
     "CheckReport",
+    "CoupledCraigBampton",
+    "CoupledReducedModel",
     "Delivery",
     "LoadPoint",
     "ReducedModel",
+    "assemble_craig_bampton",
+    "check_coupled_deliveries",
     "check_delivery",
+    "couple_deliveries",
+    "expand_coupled_bset",
+    "recover_coupled_force",
+    "write_coupled_delivery",
     "expand_bset",
     "project_load_point",
     "read_delivery",
