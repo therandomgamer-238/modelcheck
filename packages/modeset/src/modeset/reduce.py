@@ -46,6 +46,53 @@ def characteristic_constraint_basis(delivery: Delivery, n_keep: int) -> np.ndarr
     return modes[:, :n_keep]
 
 
+def _load_point_force(delivery: Delivery, point) -> np.ndarray:
+    force = np.zeros(delivery.ndof, dtype=float)
+    row = point.recovery_row
+    if row is None:
+        row = delivery.recovery_lookup().get((point.grid, point.component))
+    if delivery.displacement_otm is not None and row is not None:
+        physical = np.zeros(delivery.displacement_otm.shape[0], dtype=float)
+        physical[int(row)] = 1.0
+        return delivery.displacement_otm.T @ physical
+    bset_index = delivery.bset_lookup().get((point.grid, point.component))
+    if bset_index is None:
+        raise ValueError(
+            f"load point grid {point.grid} component {point.component} "
+            "is not on the B-set and has no output-transformation row"
+        )
+    force[delivery.bset_indices[bset_index]] = 1.0
+    return force
+
+
+def load_residual_interface_basis(
+    delivery: Delivery,
+    n_keep: int,
+    *,
+    load_residual: str = "boundary",
+    residual_hz: float = 20.0,
+) -> np.ndarray:
+    """Characteristic constraint modes plus low-frequency load residuals on the B-set."""
+    basis = characteristic_constraint_basis(delivery, n_keep)
+    extras = []
+    omega = 2.0 * np.pi * float(residual_hz)
+    dynamic = delivery.stiffness - (omega**2) * delivery.mass
+    for point in delivery.load_points:
+        if load_residual != "both" and point.name != load_residual:
+            continue
+        force = _load_point_force(delivery, point)
+        state = np.linalg.solve(dynamic, force)
+        extras.append(np.real(state[delivery.bset_indices]))
+    if not extras:
+        raise ValueError(f"no load point matched load residual {load_residual!r}")
+    extra = np.column_stack(extras)
+    extra = extra - basis @ (basis.T @ extra)
+    extra = _orthonormal(extra)
+    if extra.size == 0:
+        return basis
+    return np.column_stack([basis, extra])
+
+
 def _orthonormal(columns: np.ndarray) -> np.ndarray:
     if columns.size == 0:
         return columns.reshape(columns.shape[0], 0)

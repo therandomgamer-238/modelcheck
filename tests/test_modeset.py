@@ -15,7 +15,7 @@ from modeset.recover import (
     recover_bset_displacement,
     recover_force,
 )
-from modeset.reduce import nearest_bset_patch, reduce_bset, write_reduced_delivery
+from modeset.reduce import load_residual_interface_basis, nearest_bset_patch, reduce_bset, write_reduced_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTBOARD = ROOT / "data" / "craig_bampton_deliveries" / "pyyeti_outboard"
@@ -150,14 +150,14 @@ def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
     assert "polynomial_interface_frequency_error" in baselines.detail
 
 
-def test_shocksat_physical_patch_recovers_local_force():
+def test_shocksat_load_residual_recovers_local_force():
     delivery = read_delivery(SHOCKSAT)
-    assert delivery.default_patch_grids == 81
-    patch = nearest_bset_patch(delivery, 81)
-    assert len({grid for grid, _component in patch}) == 81
+    assert delivery.default_load_residual == "boundary"
+    basis = load_residual_interface_basis(delivery, 24)
+    assert basis.shape == (1716, 25)
     report = check_delivery(delivery, 24, cutoff_hz=150.0)
     assert report.passed
-    assert report.reduced_dof == 558
+    assert report.reduced_dof == 73
     recovery = next(case for case in report.cases if case.name == "recovery")
     boundary = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "boundary")
     interior = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "interior")
@@ -165,6 +165,8 @@ def test_shocksat_physical_patch_recovers_local_force():
     assert interior["force_frf_rms_error"] < 0.10
     assert recovery.detail["force"].startswith("load transformation")
     assert recovery.detail["bset_displacement"].startswith("expanded")
+    patch = nearest_bset_patch(delivery, 81)
+    assert len({grid for grid, _component in patch}) == 81
 
 
 def test_cli_reduce_writes_matrices_and_identities(tmp_path):

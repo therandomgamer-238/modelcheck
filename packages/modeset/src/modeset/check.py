@@ -17,6 +17,7 @@ from modeset.recover import (
 )
 from modeset.reduce import (
     ReducedModel,
+    load_residual_interface_basis,
     nearest_bset_patch,
     polynomial_interface_basis,
     reduce_bset,
@@ -428,6 +429,7 @@ def check_delivery(
     keep_physical: list[tuple[int, int]] | None = None,
     patch_grids: int | None = None,
     patch_origin: int | None = None,
+    load_residual: str | None = None,
     freq_hz: np.ndarray | None = None,
 ) -> CheckReport:
     """Run the validation suite against the unreduced Craig-Bampton model."""
@@ -436,7 +438,12 @@ def check_delivery(
         patch_grids = delivery.default_patch_grids
     if patch_grids:
         kept.extend(nearest_bset_patch(delivery, patch_grids, origin_grid=patch_origin))
-    reduced = reduce_bset(delivery, n_keep, keep_physical=kept or None)
+    if load_residual is None:
+        load_residual = delivery.default_load_residual
+    basis = None
+    if load_residual:
+        basis = load_residual_interface_basis(delivery, n_keep, load_residual=load_residual)
+    reduced = reduce_bset(delivery, n_keep, keep_physical=kept or None, basis=basis)
     cutoff, default_freq = _default_band(delivery, cutoff_hz)
     band = default_freq if freq_hz is None else np.asarray(freq_hz, dtype=float)
     cases = [

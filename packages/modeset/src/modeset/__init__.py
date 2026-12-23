@@ -11,6 +11,7 @@ from modeset.recover import (
 )
 from modeset.reduce import (
     ReducedModel,
+    load_residual_interface_basis,
     nearest_bset_patch,
     polynomial_interface_basis,
     reduce_bset,
@@ -29,6 +30,7 @@ __all__ = [
     "recover_bset_displacement",
     "recover_displacement",
     "recover_force",
+    "load_residual_interface_basis",
     "nearest_bset_patch",
     "polynomial_interface_basis",
     "reduce_bset",
