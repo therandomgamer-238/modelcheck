@@ -92,6 +92,7 @@ The NASA ShockSat Craig-Bampton delivery, with a 1,716 degree-of-freedom B-set, 
 
 ```bash
 uv run python -m proofs.shocksat_delivery.run_delivery
+uv run python -m proofs.shocksat_delivery.force_local
 ```
 
 The publishing outline and validation suite are in `docs/mode-set-tool-plan.md`.

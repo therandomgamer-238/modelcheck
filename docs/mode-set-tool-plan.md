@@ -23,7 +23,7 @@ A load point is a grid and component where a force may be applied, including an 
 | Reduced B-set coupling | Two plates, same 13 interface modes | Coupled size 37 against 58. Frequency error 0.018 percent. Net interface-force error 0.0003 percent |
 | Real OP4 delivery | pyYeti outboard, Nastran 2020 | OP4, grids, B-set, Q-set, and recovery tables read. 6 interface modes held the band through 50 Hz |
 | High B-set delivery | Generated plate OP4, 98 B-set degrees of freedom | OP4 and identities read back. 17 interface modes were required for the interface-load band gate |
-| Public high B-set delivery | NASA ShockSat1, 1,716 B-set degrees of freedom | Craig-Bampton OP4 matches the full model to 0.35 percent. 24 interface modes hold frequency and displacement. Local interface force from a boundary load needs 1,016 modes. |
+| Public high B-set delivery | NASA ShockSat1, 1,716 B-set degrees of freedom | Craig-Bampton OP4 matches the full model to 0.35 percent. 24 interface modes hold frequency and displacement. Keeping the loaded grid physical recovers the driven force. 81 nearby physical grids bring the reaction-force error to 2.3 percent of the total force. |
 
 The real deliveries are in `data/craig_bampton_deliveries/pyyeti_outboard` and `data/craig_bampton_deliveries/shocksat`. The pyYeti B-set has 24 degrees of freedom. The ShockSat B-set has 1,716.
 
@@ -67,4 +67,5 @@ uv run python -m proofs.real_cb_delivery.run_delivery
 uv run python -m proofs.bset_recovery.couple
 uv run python -m proofs.high_bset_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.run_delivery
+uv run python -m proofs.shocksat_delivery.force_local
 ```

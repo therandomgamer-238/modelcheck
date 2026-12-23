@@ -50,6 +50,10 @@ The check band is 38.6 Hz to 150 Hz, with 2 percent structural damping.
 
 A force applied on this B-set is recovered as a local nodal force only after most of the interface modes are kept. Net interface force and displacement do not need that many modes. The plate proofs reached the local-force gate with a much smaller fraction of the B-set.
 
+Keeping the loaded boundary grid physical changes the driven-force result. With 24 interface modes and that one grid left physical, the reduced model has 78 degrees of freedom. The driven-point force FRF error is 0.0024 percent. The same 24 modes with the whole B-set reduced miss that driven force by 99 percent. The unloaded boundary reactions are still wrong: their error is 45 percent of the total interface-force norm.
+
+A physical patch around the load improves those reactions. The 49 nearest B-set grids plus 24 interface modes give 366 degrees of freedom and a reaction-force error of 7.7 percent of the total force. The 81 nearest grids give 558 degrees of freedom and 2.3 percent.
+
 Rebuild the delivery from the MYSTRAN scratch files with:
 
 ```bash
@@ -60,4 +64,10 @@ Read the written OP4 and repeat the reduction check with:
 
 ```bash
 uv run python -m proofs.shocksat_delivery.run_delivery
+```
+
+The local-force patch check is:
+
+```bash
+uv run python -m proofs.shocksat_delivery.force_local
 ```

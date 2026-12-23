@@ -1,5 +1,14 @@
 """The ShockSat delivery keeps a 1,716 degree-of-freedom B-set through reduction."""
 
+import numpy as np
+from scipy.linalg import eigh
+
+from proofs.shocksat_delivery.force_local import (
+    force_errors,
+    keep_indices,
+    keep_physical_transform,
+    nearest_bset_grids,
+)
 from proofs.shocksat_delivery.run_delivery import (
     characteristic_basis,
     frequency_check,
@@ -26,3 +35,11 @@ def test_shocksat_identities_and_reduced_frequencies():
     check = frequency_check(model, reduced, cutoff_hz=150.0)
     assert check["compared_modes"] >= 8
     assert check["max_frequency_error"] < 0.01
+
+    grids = nearest_bset_grids(identity, 1)
+    assert grids == [identity["load_points"][0]["grid"]]
+    transform = keep_physical_transform(model, keep_indices(identity, grids), 24)
+    full_hz = np.sqrt(np.clip(eigh(model["stiffness"], model["mass"], eigvals_only=True), 0.0, None)) / (2.0 * np.pi)
+    freq_hz = np.linspace(0.7 * float(full_hz[full_hz > 1.0][0]), 150.0, 12)
+    errors = force_errors(model, transform, freq_hz)
+    assert errors["driven_force_frf_rms_error"] < 0.001
