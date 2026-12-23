@@ -20,4 +20,11 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "pyyeti>=1.4.7",
+    "modeset",
 ]
+
+[tool.uv.workspace]
+members = ["packages/modeset"]
+
+[tool.uv.sources]
+modeset = { workspace = true }

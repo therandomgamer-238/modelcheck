@@ -1,0 +1,144 @@
+"""Command-line interface for Craig-Bampton B-set reduction."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from modeset.check import check_delivery
+from modeset.delivery import read_delivery
+from modeset.reduce import reduce_bset, write_reduced_delivery
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.handler(args)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="modeset",
+        description="Reduce a delivered Craig-Bampton B-set and recover physical interface quantities.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    reduce_cmd = sub.add_parser("reduce", help="Reduce one delivery and write the reduced matrices.")
+    reduce_cmd.add_argument("delivery", type=Path, help="Directory with the OP4 and identity files.")
+    reduce_cmd.add_argument("--modes", type=int, required=True, help="Characteristic constraint modes to keep.")
+    reduce_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    reduce_cmd.add_argument(
+        "--keep-grid",
+        action="append",
+        default=[],
+        help="Keep a physical B-set grid as GRID or GRID.COMP. Repeat as needed.",
+    )
+    reduce_cmd.set_defaults(handler=_cmd_reduce)
+
+    check_cmd = sub.add_parser("check", help="Run the validation suite on one delivery.")
+    check_cmd.add_argument("delivery", type=Path, help="Directory with the OP4 and identity files.")
+    check_cmd.add_argument("--modes", type=int, required=True, help="Characteristic constraint modes to keep.")
+    check_cmd.add_argument("--cutoff", type=float, default=None, help="Frequency cutoff in Hz.")
+    check_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    check_cmd.add_argument("--out", type=Path, default=None, help="Write the JSON report.")
+    check_cmd.add_argument(
+        "--keep-grid",
+        action="append",
+        default=[],
+        help="Keep a physical B-set grid as GRID or GRID.COMP. Repeat as needed.",
+    )
+    check_cmd.set_defaults(handler=_cmd_check)
+
+    read_cmd = sub.add_parser("read", help="Print the delivery identities.")
+    read_cmd.add_argument("delivery", type=Path)
+    read_cmd.set_defaults(handler=_cmd_read)
+    return parser
+
+
+def _parse_keep_grid(values: list[str], delivery) -> list[tuple[int, int]]:
+    kept: list[tuple[int, int]] = []
+    components = sorted({int(item["component"]) for item in delivery.bset})
+    for raw in values:
+        if "." in raw:
+            grid_text, component_text = raw.split(".", 1)
+            kept.append((int(grid_text), int(component_text)))
+            continue
+        grid = int(raw)
+        for component in components:
+            kept.append((grid, component))
+    return kept
+
+
+def _cmd_reduce(args: argparse.Namespace) -> int:
+    delivery = read_delivery(args.delivery)
+    reduced = reduce_bset(delivery, args.modes, keep_physical=_parse_keep_grid(args.keep_grid, delivery))
+    write_reduced_delivery(delivery, reduced, args.out)
+    print(
+        json.dumps(
+            {
+                "delivery": str(args.delivery),
+                "craig_bampton_dof": delivery.ndof,
+                "bset": delivery.n_bset,
+                "qset": delivery.n_qset,
+                "interface_modes": reduced.n_interface_kept,
+                "reduced_dof": reduced.ndof,
+                "out": str(args.out),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    delivery = read_delivery(args.delivery)
+    report = check_delivery(
+        delivery,
+        args.modes,
+        cutoff_hz=args.cutoff,
+        loss=args.loss,
+        keep_physical=_parse_keep_grid(args.keep_grid, delivery),
+    )
+    payload = report.to_dict()
+    text = json.dumps(payload, indent=2)
+    if args.out is not None:
+        args.out.write_text(text)
+    summary = {
+        "passed": report.passed,
+        "reduced_dof": report.reduced_dof,
+        "cases": [{"name": case.name, "passed": case.passed} for case in report.cases],
+    }
+    print(json.dumps(summary, indent=2))
+    return 0 if report.passed else 1
+
+
+def _cmd_read(args: argparse.Namespace) -> int:
+    delivery = read_delivery(args.delivery)
+    print(
+        json.dumps(
+            {
+                "source": delivery.source,
+                "a_set_order": delivery.a_set_order,
+                "craig_bampton_dof": delivery.ndof,
+                "bset": delivery.n_bset,
+                "qset": delivery.n_qset,
+                "bset_first": delivery.bset[0],
+                "qset_first": delivery.qset[0],
+                "load_points": [
+                    {"name": point.name, "grid": point.grid, "component": point.component, "where": point.where}
+                    for point in delivery.load_points
+                ],
+                "has_displacement_otm": delivery.displacement_otm is not None,
+                "has_force_ltm": delivery.force_ltm is not None
+                or (delivery.force_ltm_a is not None and delivery.force_ltm_d is not None),
+            },
+            indent=2,
+        )
+    )
+    return 0

@@ -51,6 +51,7 @@ comparison = compare_to_spec(spectrum, load_spec("spec.csv"))
 ## Tests
 
 ```bash
+uv sync --all-packages
 uv run pytest
 ```
 
@@ -59,6 +60,18 @@ uv run pytest
 - CSV only. No UFF, UNV, or DAQ binary readers yet.
 - ASD and RMS only. No FRF, coherence, SRS, or fatigue.
 - Spec compare is a screening check, not a substitute for a qualified test procedure.
+
+## B-set reduction package
+
+`modeset` is a separate package from the vibration time-history tools. It reads a Craig-Bampton delivery, reduces the physical B-set, and recovers physical interface displacement and force through the output and load transformations.
+
+```bash
+uv sync --all-packages
+uv run --package modeset modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
+uv run --package modeset modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
+```
+
+See `packages/modeset/README.md`.
 
 ## B-set reduction note
 
