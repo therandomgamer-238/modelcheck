@@ -54,6 +54,8 @@ Keeping the loaded boundary grid physical changes the driven-force result. With 
 
 A physical patch around the load improves those reactions. The 49 nearest B-set grids plus 24 interface modes give 366 degrees of freedom and a reaction-force error of 7.7 percent of the total force. The 81 nearest grids give 558 degrees of freedom and 2.3 percent.
 
+Unpatched characteristic modes still need most of the B-set for local boundary force. One 20 Hz boundary-load residual added to 24 characteristic modes recovers that force at 73 degrees of freedom. The packaged checker defaults to that residual and holds the 10 percent local-force gate: boundary force FRF error 1.3 percent, interior force FRF error 9.9 percent. Physical B-set displacement and load-transformation force recovery stay in place.
+
 Rebuild the delivery from the MYSTRAN scratch files with:
 
 ```bash
@@ -70,4 +72,5 @@ The local-force patch check is:
 
 ```bash
 uv run python -m proofs.shocksat_delivery.force_local
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
 ```

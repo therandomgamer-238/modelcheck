@@ -63,6 +63,8 @@ Limits of this slice:
 ```bash
 uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
+uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
 ```
 
 The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.

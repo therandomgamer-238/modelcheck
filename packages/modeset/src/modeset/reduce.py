@@ -46,6 +46,53 @@ def characteristic_constraint_basis(delivery: Delivery, n_keep: int) -> np.ndarr
     return modes[:, :n_keep]
 
 
+def _load_point_force(delivery: Delivery, point) -> np.ndarray:
+    force = np.zeros(delivery.ndof, dtype=float)
+    row = point.recovery_row
+    if row is None:
+        row = delivery.recovery_lookup().get((point.grid, point.component))
+    if delivery.displacement_otm is not None and row is not None:
+        physical = np.zeros(delivery.displacement_otm.shape[0], dtype=float)
+        physical[int(row)] = 1.0
+        return delivery.displacement_otm.T @ physical
+    bset_index = delivery.bset_lookup().get((point.grid, point.component))
+    if bset_index is None:
+        raise ValueError(
+            f"load point grid {point.grid} component {point.component} "
+            "is not on the B-set and has no output-transformation row"
+        )
+    force[delivery.bset_indices[bset_index]] = 1.0
+    return force
+
+
+def load_residual_interface_basis(
+    delivery: Delivery,
+    n_keep: int,
+    *,
+    load_residual: str = "boundary",
+    residual_hz: float = 20.0,
+) -> np.ndarray:
+    """Characteristic constraint modes plus low-frequency load residuals on the B-set."""
+    basis = characteristic_constraint_basis(delivery, n_keep)
+    extras = []
+    omega = 2.0 * np.pi * float(residual_hz)
+    dynamic = delivery.stiffness - (omega**2) * delivery.mass
+    for point in delivery.load_points:
+        if load_residual != "both" and point.name != load_residual:
+            continue
+        force = _load_point_force(delivery, point)
+        state = np.linalg.solve(dynamic, force)
+        extras.append(np.real(state[delivery.bset_indices]))
+    if not extras:
+        raise ValueError(f"no load point matched load residual {load_residual!r}")
+    extra = np.column_stack(extras)
+    extra = extra - basis @ (basis.T @ extra)
+    extra = _orthonormal(extra)
+    if extra.size == 0:
+        return basis
+    return np.column_stack([basis, extra])
+
+
 def _orthonormal(columns: np.ndarray) -> np.ndarray:
     if columns.size == 0:
         return columns.reshape(columns.shape[0], 0)
@@ -134,6 +181,21 @@ def reduce_bset(
     )
 
 
+def _bset_coordinates(delivery: Delivery) -> tuple[np.ndarray, list[int]]:
+    coords = []
+    components = []
+    for item in delivery.bset:
+        xyz = delivery.grids.get(int(item["grid"]))
+        if xyz is None:
+            raise ValueError("interface baseline needs B-set grid coordinates")
+        coords.append((xyz["x"], xyz["y"], xyz["z"]))
+        components.append(int(item["component"]))
+    xyz = np.array(coords, dtype=float)
+    if np.allclose(xyz, 0.0):
+        raise ValueError("interface baseline needs B-set grid coordinates")
+    return xyz, components
+
+
 def rigid_interface_basis(delivery: Delivery) -> np.ndarray:
     """Rigid motions of the B-set from the delivered grid coordinates."""
     components = sorted({int(item["component"]) for item in delivery.bset})
@@ -173,6 +235,80 @@ def rigid_interface_basis(delivery: Delivery) -> np.ndarray:
     q, r = np.linalg.qr(basis)
     rank = int(np.sum(np.abs(np.diag(r)) > 1.0e-10))
     return q[:, :rank]
+
+
+def polynomial_interface_basis(delivery: Delivery) -> np.ndarray:
+    """Rigid interface plus low-order stretch, shear, and bending fields."""
+    rigid = rigid_interface_basis(delivery)
+    xyz, components = _bset_coordinates(delivery)
+    center = xyz.mean(axis=0)
+    span = np.max(np.abs(xyz - center), axis=0)
+    span[span == 0.0] = 1.0
+    scaled = (xyz - center) / span
+    extra = []
+    for axis in range(3):
+        if float(np.max(np.abs(scaled[:, axis]))) <= 1.0e-12:
+            continue
+        linear = scaled[:, axis]
+        quadratic = linear * linear
+        for field in (linear, quadratic):
+            column_block = np.zeros((delivery.n_bset, 6))
+            for i, component in enumerate(components):
+                if 1 <= component <= 6:
+                    column_block[i, component - 1] = field[i]
+            extra.append(column_block)
+    if not extra:
+        return rigid
+    extra_basis = np.hstack(extra)
+    extra_basis = extra_basis - rigid @ (rigid.T @ extra_basis)
+    q_extra, r = np.linalg.qr(extra_basis)
+    keep = np.abs(np.diag(r)) > 1.0e-10
+    if not np.any(keep):
+        return rigid
+    return np.column_stack([rigid, q_extra[:, keep]])
+
+
+def nearest_bset_patch(
+    delivery: Delivery,
+    grid_count: int,
+    origin_grid: int | None = None,
+) -> list[tuple[int, int]]:
+    """Keep the nearest B-set grids physical around a load grid."""
+    if grid_count < 1:
+        raise ValueError("keep at least one physical B-set grid in the patch")
+    if origin_grid is None:
+        lookup = delivery.bset_lookup()
+        for point in delivery.load_points:
+            if (point.grid, point.component) in lookup:
+                origin_grid = point.grid
+                break
+        if origin_grid is None and delivery.load_points:
+            origin_grid = delivery.load_points[0].grid
+    if origin_grid is None:
+        raise ValueError("a physical patch needs a load-point grid")
+    origin = delivery.grids.get(int(origin_grid))
+    if origin is None:
+        raise ValueError(f"patch origin grid {origin_grid} has no coordinates")
+    origin_xyz = np.array([origin["x"], origin["y"], origin["z"]], dtype=float)
+    grids = sorted({int(item["grid"]) for item in delivery.bset})
+    ranked = sorted(
+        grids,
+        key=lambda grid: float(
+            np.linalg.norm(
+                np.array(
+                    [
+                        delivery.grids[grid]["x"],
+                        delivery.grids[grid]["y"],
+                        delivery.grids[grid]["z"],
+                    ],
+                    dtype=float,
+                )
+                - origin_xyz
+            )
+        ),
+    )
+    wanted = set(ranked[: min(int(grid_count), len(ranked))])
+    return [(int(item["grid"]), int(item["component"])) for item in delivery.bset if int(item["grid"]) in wanted]
 
 
 def write_reduced_delivery(delivery: Delivery, reduced: ReducedModel, out_dir: str | Path) -> Path:

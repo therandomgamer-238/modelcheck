@@ -37,32 +37,34 @@
   "craig_bampton_dof": 122,
   "reduced_interface_modes": 17,
   "reduced_dof": 41,
-  "max_frequency_error": 9.954129242930877e-05,
+  "max_frequency_error": 9.954129154970865e-05,
   "delivered_frequencies_hz": [
-    493.465876133275,
-    2085.4683853625097,
-    2131.5490575333706,
-    4477.682750532149,
-    6291.156059401982,
-    6477.535621398486,
-    8003.637724225981,
-    8953.814258350014
+    493.4658761546486,
+    2085.4683853707347,
+    2131.5490575380513,
+    4477.682750536063,
+    6291.156059403358,
+    6477.535621404175,
+    8003.637724229148,
+    8953.81425835415
   ],
   "reduced_frequencies_hz": [
-    493.4658764063457,
-    2085.468936605768,
-    2131.5493636208407,
-    4477.945135446229,
-    6291.7685663495,
-    6478.180403665997,
-    8003.639112987521,
-    8954.314197977697
+    493.46587640611176,
+    2085.4689366057664,
+    2131.5493636207275,
+    4477.9451354462635,
+    6291.768566349561,
+    6478.180403665989,
+    8003.639112987506,
+    8954.314197977672
   ],
-  "recovered_bset_norm": 3.421657322987052,
+  "recovered_bset_norm": 3.421657322986548,
+  "has_displacement_otm": true,
+  "has_force_ltm": true,
   "band": {
     "band_hz": [
-      246.7320453975206,
-      10271.806408449414
+      246.7320453975201,
+      10271.806408449418
     ],
     "cases": [
       {
@@ -72,9 +74,9 @@
           "component": 2,
           "where": "omitted interior degree of freedom"
         },
-        "displacement_frf_rms_error": 0.0005190237866872201,
-        "median_nodal_force_error": 0.00025874972193711,
-        "broadband_nodal_force_rms_error": 7.900040444222218e-05
+        "displacement_frf_rms_error": 0.0005190237866888127,
+        "median_nodal_force_error": 0.0002587497219382539,
+        "broadband_nodal_force_rms_error": 7.90004047911119e-05
       },
       {
         "load_point": {
@@ -83,9 +85,9 @@
           "component": 2,
           "where": "B-set degree of freedom"
         },
-        "displacement_frf_rms_error": 0.02901596480766496,
-        "median_nodal_force_error": 0.09989590895167376,
-        "broadband_nodal_force_rms_error": 0.004596938015635833
+        "displacement_frf_rms_error": 0.029015964807789625,
+        "median_nodal_force_error": 0.0998959089516755,
+        "broadband_nodal_force_rms_error": 0.004596938015959659
       }
     ]
   },
