@@ -74,7 +74,10 @@ uv run modeset contribution data/craig_bampton_deliveries/pyyeti_outboard --mode
 uv run modeset modal /tmp/plates_coupled --mode 1
 uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --side right
 uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
+uv run modeset ui
 ```
+
+`modeset ui` serves the same reduce, couple, solve, expand, recover, modal, and contribution steps at `http://127.0.0.1:8765`.
 
 The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 

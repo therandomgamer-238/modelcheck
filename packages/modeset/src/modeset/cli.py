@@ -233,6 +233,12 @@ def _build_parser() -> argparse.ArgumentParser:
     read_cmd = sub.add_parser("read", help="Print the delivery identities.")
     read_cmd.add_argument("delivery", type=Path)
     read_cmd.set_defaults(handler=_cmd_read)
+
+    ui_cmd = sub.add_parser("ui", help="Open the interactive interface in a browser.")
+    ui_cmd.add_argument("--host", default="127.0.0.1", help="Interface bind address.")
+    ui_cmd.add_argument("--port", type=int, default=8765, help="Interface port.")
+    ui_cmd.add_argument("--workdir", type=Path, default=None, help="Directory for written models and results.")
+    ui_cmd.set_defaults(handler=_cmd_ui)
     return parser
 
 
@@ -624,6 +630,12 @@ def _cmd_contribution(args: argparse.Namespace) -> int:
     else:
         print(format_probe_table(report))
     return _optional_check(args, kind, loaded)
+
+
+def _cmd_ui(args: argparse.Namespace) -> int:
+    from modeset.ui import run_ui
+
+    return run_ui(host=args.host, port=args.port, workdir=args.workdir)
 
 
 def _cmd_read(args: argparse.Namespace) -> int:

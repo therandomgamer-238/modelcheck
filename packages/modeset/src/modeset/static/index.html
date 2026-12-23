@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>modeset</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>modeset</h1>
+      <p>Reduce a Craig-Bampton B-set, recover physical interface displacement and force, and read modal properties.</p>
+    </div>
+    <div id="session" class="session">No model yet</div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="reduce" class="active">reduce</button>
+    <button data-tab="couple">couple</button>
+    <button data-tab="solve">solve</button>
+    <button data-tab="expand">expand</button>
+    <button data-tab="recover">recover</button>
+    <button data-tab="modal">modal</button>
+    <button data-tab="contribution">contribution</button>
+  </nav>
+
+  <main>
+    <section id="panel-reduce" class="panel active">
+      <h2>reduce</h2>
+      <p>Keep characteristic constraint modes and write the reduced matrices. The physical B-set stays recoverable.</p>
+      <label>Delivery <select id="reduce-delivery"></select></label>
+      <label>Or path <input id="reduce-path" placeholder="data/craig_bampton_deliveries/pyyeti_outboard"></label>
+      <label>Modes <input id="reduce-modes" type="number" value="6" min="1"></label>
+      <label>Keep grids <input id="reduce-keep" placeholder="GRID or GRID.COMP, comma separated"></label>
+      <label>Patch grids <input id="reduce-patch" type="number" placeholder="delivery default"></label>
+      <label>Load residual <input id="reduce-residual" placeholder="boundary, interior, both, or none"></label>
+      <label class="check"><input id="reduce-check" type="checkbox"> Run optional checker</label>
+      <label>Cutoff Hz <input id="reduce-cutoff" type="number" placeholder="optional"></label>
+      <button id="run-reduce">Reduce</button>
+    </section>
+
+    <section id="panel-couple" class="panel">
+      <h2>couple</h2>
+      <p>Join two deliveries on a shared B-set and keep fewer interface modes than the physical B-set.</p>
+      <label>Left <select id="couple-left"></select></label>
+      <label>Right <select id="couple-right"></select></label>
+      <label>Left path <input id="couple-left-path" placeholder="optional override"></label>
+      <label>Right path <input id="couple-right-path" placeholder="optional override"></label>
+      <label>Modes <input id="couple-modes" type="number" value="13" min="1"></label>
+      <label>B-set map <input id="couple-map" placeholder="optional JSON or CSV path"></label>
+      <label class="check"><input id="couple-check" type="checkbox"> Run optional checker</label>
+      <button id="run-couple">Couple</button>
+    </section>
+
+    <section id="panel-solve" class="panel">
+      <h2>solve</h2>
+      <p>Solve one load case on the current reduced or coupled model.</p>
+      <label>Model path <input id="solve-model" placeholder="uses the current session model"></label>
+      <label>Load point <select id="solve-load"></select></label>
+      <label>Side <select id="solve-side"><option value="">auto</option><option>left</option><option>right</option></select></label>
+      <label>Frequency Hz <input id="solve-freq" type="number" value="20"></label>
+      <label class="check"><input id="solve-static" type="checkbox"> Static</label>
+      <label>Loss <input id="solve-loss" type="number" value="0.02" step="0.01"></label>
+      <label>Amplitude <input id="solve-amp" type="number" value="1" step="0.1"></label>
+      <button id="run-solve">Solve</button>
+    </section>
+
+    <section id="panel-expand" class="panel">
+      <h2>expand</h2>
+      <p>Expand the reduced solve to physical B-set displacement.</p>
+      <label>Solve path <input id="expand-solution" placeholder="uses the current solve"></label>
+      <button id="run-expand">Expand</button>
+    </section>
+
+    <section id="panel-recover" class="panel">
+      <h2>recover</h2>
+      <p>Recover physical B-set displacement with the output transformation and interface force with the load transformation.</p>
+      <label>Result path <input id="recover-result" placeholder="uses the current expand or solve"></label>
+      <button id="run-recover">Recover</button>
+    </section>
+
+    <section id="panel-modal" class="panel">
+      <h2>modal</h2>
+      <p>Frequencies, damping, modal mass fractions, and a recovered mode shape on the physical B-set.</p>
+      <label>Model or delivery <input id="modal-model" placeholder="uses the current session model"></label>
+      <label>Modes if reducing <input id="modal-modes" type="number" placeholder="needed for a delivery"></label>
+      <label>Shape mode <input id="modal-mode" type="number" value="1" min="1"></label>
+      <label>Loss <input id="modal-loss" type="number" value="0.02" step="0.01"></label>
+      <label class="check"><input id="modal-check" type="checkbox"> Run optional checker</label>
+      <button id="run-modal">Run modal</button>
+    </section>
+
+    <section id="panel-contribution" class="panel">
+      <h2>contribution</h2>
+      <p>Solve one load case and list each mode's contribution to displacement and interface force.</p>
+      <label>Model or delivery <input id="contrib-model" placeholder="uses the current session model"></label>
+      <label>Modes if reducing <input id="contrib-modes" type="number" placeholder="needed for a delivery"></label>
+      <label>Load point <select id="contrib-load"></select></label>
+      <label>Side <select id="contrib-side"><option value="">auto</option><option>left</option><option>right</option></select></label>
+      <label>Frequency Hz <input id="contrib-freq" type="number" value="20"></label>
+      <label class="check"><input id="contrib-static" type="checkbox"> Static</label>
+      <label>Loss <input id="contrib-loss" type="number" value="0.02" step="0.01"></label>
+      <label class="check"><input id="contrib-check" type="checkbox"> Run optional checker</label>
+      <button id="run-contribution">Run contribution</button>
+    </section>
+
+    <section class="results">
+      <div class="results-head">
+        <h2>Results</h2>
+        <span id="status">Ready</span>
+      </div>
+      <div id="error" class="error" hidden></div>
+      <div id="summary"></div>
+      <canvas id="chart" width="900" height="220"></canvas>
+      <div id="tables"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

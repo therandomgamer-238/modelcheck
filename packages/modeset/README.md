@@ -104,6 +104,14 @@ uv run modeset modal /tmp/plates_coupled --mode 1
 uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --side right
 ```
 
+## Interactive interface
+
+```bash
+uv run modeset ui
+```
+
+Open `http://127.0.0.1:8765`. The page runs reduce, couple, solve, expand, recover, `modal`, and `contribution`. Recovered results stay on the physical B-set, including interface force from the load transformation. The checker stays optional.
+
 ## Library
 
 ```python
