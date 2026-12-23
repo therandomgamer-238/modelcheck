@@ -49,7 +49,7 @@ The interface-mode count is the smallest count that passes the band gate. On the
 - `recover`: expand the B-set, apply output and load transformations, and project load-point forces.
 - `check`: the suite above, with a written pass or fail for each case.
 - `couple`: match two deliveries on the physical B-set, or on a B-set map, assemble, and reduce both sides below the full interface set on one shared basis.
-- Command line: reduce one delivery, couple two deliveries, then solve, expand, and recover. `--check` on `reduce` and `couple` runs the Craig-Bampton versus reduced Craig-Bampton gate only when requested.
+- Command line: reduce one delivery, couple two deliveries, then solve, expand, recover, inspect, and probe. `--check` runs the Craig-Bampton versus reduced Craig-Bampton gate only when requested.
 
 Nastran remains the usual way to create the Craig-Bampton delivery. This tool starts from that delivery.
 
@@ -81,4 +81,7 @@ uv run modeset solve /tmp/plates_coupled --freq 400 --load-point tip --side righ
 uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
 uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
 uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
+uv run modeset inspect data/craig_bampton_deliveries/pyyeti_outboard --modes 6
+uv run modeset probe data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --freq 20 --load-point boundary
+uv run modeset inspect data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
 ```

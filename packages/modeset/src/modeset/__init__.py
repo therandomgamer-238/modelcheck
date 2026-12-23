@@ -19,6 +19,13 @@ from modeset.couple import (
     write_coupled_delivery,
 )
 from modeset.delivery import Delivery, LoadPoint, read_delivery
+from modeset.inspect import (
+    inspect_coupled_model,
+    inspect_reduced_model,
+    load_inspection_model,
+    probe_coupled_model,
+    probe_reduced_model,
+)
 from modeset.recover import (
     expand_bset,
     project_load_point,
@@ -66,6 +73,11 @@ __all__ = [
     "recover_coupled_sides",
     "write_coupled_delivery",
     "expand_bset",
+    "inspect_coupled_model",
+    "inspect_reduced_model",
+    "load_inspection_model",
+    "probe_coupled_model",
+    "probe_reduced_model",
     "project_load_point",
     "read_coupled_model",
     "read_delivery",
