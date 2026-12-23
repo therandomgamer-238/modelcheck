@@ -11,6 +11,21 @@ from modeset.check import check_delivery
 from modeset.couple import check_coupled_deliveries, couple_deliveries, write_coupled_delivery
 from modeset.delivery import read_delivery
 from modeset.reduce import load_residual_interface_basis, nearest_bset_patch, reduce_bset, write_reduced_delivery
+from modeset.solve import (
+    expand_solution,
+    find_load_point,
+    model_kind,
+    read_coupled_model,
+    read_reduced_model,
+    recover_expanded,
+    recover_summary,
+    resolve_coupled_load,
+    solve_coupled_model,
+    solve_reduced_model,
+    write_expanded,
+    write_recovered,
+    write_solve_result,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -57,6 +72,13 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Add B-set residual vectors for named load points: boundary, interior, or both. Uses the delivery default when omitted. Pass none to disable.",
     )
+    reduce_cmd.add_argument(
+        "--check",
+        action="store_true",
+        help="After writing, compare the reduced model with the unreduced Craig-Bampton delivery.",
+    )
+    reduce_cmd.add_argument("--cutoff", type=float, default=None, help="Frequency cutoff in Hz for --check.")
+    reduce_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor for --check.")
     reduce_cmd.set_defaults(handler=_cmd_reduce)
 
     check_cmd = sub.add_parser("check", help="Run the validation suite on one delivery.")
@@ -95,6 +117,11 @@ def _build_parser() -> argparse.ArgumentParser:
     couple_cmd.add_argument("right", type=Path, help="Second Craig-Bampton delivery directory.")
     couple_cmd.add_argument("--modes", type=int, required=True, help="Shared characteristic constraint modes to keep.")
     couple_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    couple_cmd.add_argument(
+        "--check",
+        action="store_true",
+        help="After writing, compare the reduced coupled model with the unreduced Craig-Bampton assembly.",
+    )
     couple_cmd.set_defaults(handler=_cmd_couple)
 
     check_couple_cmd = sub.add_parser(
@@ -106,6 +133,41 @@ def _build_parser() -> argparse.ArgumentParser:
     check_couple_cmd.add_argument("--modes", type=int, required=True, help="Shared characteristic constraint modes to keep.")
     check_couple_cmd.add_argument("--out", type=Path, default=None, help="Write the JSON report.")
     check_couple_cmd.set_defaults(handler=_cmd_check_couple)
+
+    solve_cmd = sub.add_parser("solve", help="Solve a reduced or coupled model for one load case.")
+    solve_cmd.add_argument("model", type=Path, help="Directory written by reduce or couple.")
+    solve_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    solve_cmd.add_argument("--freq", type=float, default=None, help="Harmonic frequency in Hz.")
+    solve_cmd.add_argument("--static", action="store_true", help="Solve the static response.")
+    solve_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    solve_cmd.add_argument("--load-point", default=None, help="Named load point on the delivery.")
+    solve_cmd.add_argument("--grid", type=int, default=None, help="Load-point grid.")
+    solve_cmd.add_argument("--component", type=int, default=None, help="Load-point component.")
+    solve_cmd.add_argument("--side", choices=("left", "right"), default=None, help="Coupled side that carries the load.")
+    solve_cmd.add_argument("--amplitude", type=float, default=1.0, help="Load amplitude.")
+    solve_cmd.add_argument("--delivery", type=Path, default=None, help="Original delivery for a reduced model.")
+    solve_cmd.add_argument("--left", type=Path, default=None, help="Left delivery for a coupled model.")
+    solve_cmd.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
+    solve_cmd.set_defaults(handler=_cmd_solve)
+
+    expand_cmd = sub.add_parser("expand", help="Expand a reduced solve to physical B-set displacement.")
+    expand_cmd.add_argument("solution", type=Path, help="Directory written by solve.")
+    expand_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    expand_cmd.add_argument("--delivery", type=Path, default=None, help="Original delivery for a reduced model.")
+    expand_cmd.add_argument("--left", type=Path, default=None, help="Left delivery for a coupled model.")
+    expand_cmd.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
+    expand_cmd.set_defaults(handler=_cmd_expand)
+
+    recover_cmd = sub.add_parser(
+        "recover",
+        help="Recover physical B-set displacement and interface force from an expand or solve directory.",
+    )
+    recover_cmd.add_argument("result", type=Path, help="Directory written by expand or solve.")
+    recover_cmd.add_argument("--out", type=Path, required=True, help="Output directory.")
+    recover_cmd.add_argument("--delivery", type=Path, default=None, help="Original delivery for a reduced model.")
+    recover_cmd.add_argument("--left", type=Path, default=None, help="Left delivery for a coupled model.")
+    recover_cmd.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
+    recover_cmd.set_defaults(handler=_cmd_recover)
 
     read_cmd = sub.add_parser("read", help="Print the delivery identities.")
     read_cmd.add_argument("delivery", type=Path)
@@ -145,6 +207,27 @@ def _load_residual(args: argparse.Namespace, delivery) -> str | None:
     return str(args.load_residual)
 
 
+def _print_check_summary(report: dict, out_dir: Path) -> int:
+    (out_dir / "check.json").write_text(json.dumps(report, indent=2))
+    if "cases" in report:
+        summary = {
+            "passed": report["passed"],
+            "reduced_dof": report["reduced_dof"],
+            "cases": [{"name": case["name"], "passed": case["passed"]} for case in report["cases"]],
+        }
+    else:
+        summary = {
+            "passed": report["passed"],
+            "reduced_dof": report["reduced_dof"],
+            "max_frequency_error": report["max_frequency_error"],
+            "bset_displacement_relative_error": report["bset_displacement_relative_error"],
+            "left_force_relative_error": report["left_force_relative_error"],
+            "right_force_relative_error": report["right_force_relative_error"],
+        }
+    print(json.dumps(summary, indent=2))
+    return 0 if report["passed"] else 1
+
+
 def _cmd_reduce(args: argparse.Namespace) -> int:
     delivery = read_delivery(args.delivery)
     load_residual = _load_residual(args, delivery)
@@ -170,7 +253,19 @@ def _cmd_reduce(args: argparse.Namespace) -> int:
             indent=2,
         )
     )
-    return 0
+    if not args.check:
+        return 0
+    report = check_delivery(
+        delivery,
+        args.modes,
+        cutoff_hz=args.cutoff,
+        loss=args.loss,
+        keep_physical=_parse_keep_grid(args.keep_grid, delivery) or None,
+        patch_grids=args.patch_grids,
+        patch_origin=args.patch_origin,
+        load_residual=load_residual,
+    )
+    return _print_check_summary(report.to_dict(), args.out)
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
@@ -217,7 +312,10 @@ def _cmd_couple(args: argparse.Namespace) -> int:
             indent=2,
         )
     )
-    return 0
+    if not args.check:
+        return 0
+    report = check_coupled_deliveries(left, right, args.modes)
+    return _print_check_summary(report, args.out)
 
 
 def _cmd_check_couple(args: argparse.Namespace) -> int:
@@ -241,6 +339,85 @@ def _cmd_check_couple(args: argparse.Namespace) -> int:
         )
     )
     return 0 if report["passed"] else 1
+
+
+def _cmd_solve(args: argparse.Namespace) -> int:
+    if args.static and args.freq is not None:
+        raise ValueError("pass either --static or --freq")
+    if not args.static and args.freq is None:
+        raise ValueError("solve needs --freq or --static")
+    kind = model_kind(args.model)
+    if kind == "coupled":
+        coupled = read_coupled_model(args.model, left_path=args.left, right_path=args.right)
+        side, point = resolve_coupled_load(
+            coupled,
+            name=args.load_point,
+            grid=args.grid,
+            component=args.component,
+            side=args.side,
+        )
+        result = solve_coupled_model(
+            coupled,
+            point,
+            side=side,
+            freq_hz=args.freq,
+            loss=args.loss,
+            static=args.static,
+            amplitude=args.amplitude,
+            model=str(args.model),
+        )
+    elif kind == "reduced":
+        delivery, reduced = read_reduced_model(args.model, delivery_path=args.delivery)
+        point = find_load_point(delivery, args.load_point, args.grid, args.component)
+        result = solve_reduced_model(
+            delivery,
+            reduced,
+            point,
+            freq_hz=args.freq,
+            loss=args.loss,
+            static=args.static,
+            amplitude=args.amplitude,
+            model=str(args.model),
+        )
+    else:
+        raise ValueError("solve needs a directory written by reduce or couple")
+    write_solve_result(result, args.out, args.model)
+    print(json.dumps(result.summary() | {"out": str(args.out)}, indent=2))
+    return 0
+
+
+def _cmd_expand(args: argparse.Namespace) -> int:
+    expanded = expand_solution(
+        args.solution,
+        delivery_path=args.delivery,
+        left_path=args.left,
+        right_path=args.right,
+    )
+    write_expanded(expanded, args.out)
+    print(
+        json.dumps(
+            {
+                "kind": expanded["kind"],
+                "physical_bset": expanded["physical_bset"],
+                "bset_norm": expanded["bset_norm"],
+                "out": str(args.out),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_recover(args: argparse.Namespace) -> int:
+    recovered = recover_expanded(
+        args.result,
+        delivery_path=args.delivery,
+        left_path=args.left,
+        right_path=args.right,
+    )
+    write_recovered(recovered, args.out)
+    print(json.dumps(recover_summary(recovered) | {"out": str(args.out)}, indent=2))
+    return 0
 
 
 def _cmd_read(args: argparse.Namespace) -> int:

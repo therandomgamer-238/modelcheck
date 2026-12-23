@@ -14,6 +14,9 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results a
 - **reduce.** Characteristic constraint modes and the reduced mass and stiffness.
 - **recover.** Expand the B-set, apply output and load transformations, and project load-point forces.
 - **couple.** Match two deliveries on grid and component, assemble the physical Craig-Bampton model, and reduce both B-sets on one shared interface basis.
+- **solve.** Apply a load point on a reduced or coupled model and solve in the reduced coordinates.
+- **expand.** Expand the reduced solution to physical B-set displacement and each Craig-Bampton state.
+- **recover.** Recover physical B-set displacement with the output transformation and interface force with the load transformation. A coupled recover reports those quantities from each side.
 - **check.** Identities, modes with MAC, frequency response, broadband force, recovery, and rigid-interface plus polynomial baselines, each with a written pass or fail.
 - **check-couple.** Compare the reduced coupled model with the unreduced Craig-Bampton assembly: frequencies, physical B-set displacement, and interface force.
 
@@ -48,7 +51,7 @@ This package is published in this repository for local install from `packages/mo
 uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
 ```
 
-The output directory holds the reduced OP4 matrices, the B-set expansion, the reduced output and load transformations, and the identity tables.
+The output directory holds the reduced OP4 matrices, the B-set expansion, the reduced output and load transformations, and the identity tables. Pass `--check` to run the Craig-Bampton versus reduced Craig-Bampton gate after the reduced model is written.
 
 Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`. The ShockSat delivery defaults to an 81-grid patch. Pass `--patch-grids 0` to reduce the whole B-set. Add an optional load residual with `--load-residual boundary`.
 
@@ -72,10 +75,14 @@ Craig-Bampton models are meant to be joined. `couple` matches the physical B-set
 
 ```bash
 uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
-uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_couple_check.json
+uv run modeset solve /tmp/plates_coupled --freq 400 --load-point tip --side right --out /tmp/plates_solve
+uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
+uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
 ```
 
-The two deliveries must name the same B-set grid and component pairs. `check-couple` exits with status 1 when a required case fails.
+The two deliveries must name the same B-set grid and component pairs. Pass `--check` on `couple` to compare the reduced coupled model with the unreduced Craig-Bampton assembly after the coupled model is written. Later `solve`, `expand`, and `recover` runs use the written reduced model and do not rerun that gate. `check-couple` remains available as a standalone gate and exits with status 1 when a required case fails.
+
+The full finite-element comparison stays in the proof scripts.
 
 ## Library
 

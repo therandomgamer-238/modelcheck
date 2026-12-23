@@ -10,8 +10,8 @@ import numpy as np
 from pyyeti.nastran import op4
 from scipy.linalg import eigh
 
-from modeset.delivery import Delivery
-from modeset.recover import recover_force
+from modeset.delivery import Delivery, LoadPoint
+from modeset.recover import project_load_point, recover_displacement, recover_force
 from modeset.reduce import ReducedModel, reduce_bset
 
 
@@ -253,6 +253,110 @@ def recover_coupled_force(
     return recover_force(delivery, q_cb, q_cb_ddot)
 
 
+def _right_bset_in_left_order(force_bset: np.ndarray, bset_map: np.ndarray) -> np.ndarray:
+    return np.asarray(force_bset)[np.asarray(bset_map, dtype=int)]
+
+
+def project_coupled_load(
+    coupled: CoupledReducedModel,
+    point: LoadPoint,
+    *,
+    side: str,
+    amplitude: float = 1.0,
+) -> np.ndarray:
+    """Project a physical load-point force onto the coupled reduced coordinates."""
+    n_left = coupled.physical.n_qset_left
+    n_right = coupled.physical.n_qset_right
+    force_red = np.zeros(coupled.ndof, dtype=float)
+    if side == "left":
+        delivery = coupled.physical.left
+        force_cb = project_load_point(delivery, point, amplitude=amplitude)
+        force_red[:n_left] = force_cb[delivery.qset_indices]
+        bset_force = force_cb[delivery.bset_indices]
+    elif side == "right":
+        delivery = coupled.physical.right
+        force_cb = project_load_point(delivery, point, amplitude=amplitude)
+        force_red[n_left : n_left + n_right] = force_cb[delivery.qset_indices]
+        bset_force = _right_bset_in_left_order(force_cb[delivery.bset_indices], coupled.physical.bset_map)
+    else:
+        raise ValueError("side must be 'left' or 'right'")
+    force_red[n_left + n_right :] = coupled.interface_basis.T @ np.asarray(bset_force, dtype=float)
+    return force_red
+
+
+def project_physical_coupled_load(
+    coupled: CoupledCraigBampton,
+    point: LoadPoint,
+    *,
+    side: str,
+    amplitude: float = 1.0,
+) -> np.ndarray:
+    """Project a physical load-point force onto the assembled Craig-Bampton coordinates."""
+    force = np.zeros(coupled.ndof, dtype=float)
+    if side == "left":
+        delivery = coupled.left
+        force_cb = project_load_point(delivery, point, amplitude=amplitude)
+        force[: coupled.n_qset_left] = force_cb[delivery.qset_indices]
+        force[coupled.bset_slice] = force_cb[delivery.bset_indices]
+    elif side == "right":
+        delivery = coupled.right
+        force_cb = project_load_point(delivery, point, amplitude=amplitude)
+        start = coupled.n_qset_left
+        force[start : start + coupled.n_qset_right] = force_cb[delivery.qset_indices]
+        force[coupled.bset_slice] = _right_bset_in_left_order(
+            force_cb[delivery.bset_indices], coupled.bset_map
+        )
+    else:
+        raise ValueError("side must be 'left' or 'right'")
+    return force
+
+
+def expand_coupled_sides(
+    coupled: CoupledReducedModel,
+    q_red: np.ndarray,
+) -> dict[str, np.ndarray]:
+    """Expand coupled reduced coordinates to physical B-set motion and each Craig-Bampton state."""
+    q_red = np.asarray(q_red)
+    n_left = coupled.physical.n_qset_left
+    n_right = coupled.physical.n_qset_right
+    bset = expand_coupled_bset(coupled, q_red)
+    left_cb = component_state(coupled.physical.left, q_red[:n_left], bset)
+    right_cb = component_state(
+        coupled.physical.right,
+        q_red[n_left : n_left + n_right],
+        bset,
+        coupled.physical.bset_map,
+    )
+    return {"bset": bset, "left_cb": left_cb, "right_cb": right_cb}
+
+
+def recover_coupled_sides(
+    coupled: CoupledReducedModel,
+    q_red: np.ndarray,
+    q_red_ddot: np.ndarray | None = None,
+) -> dict[str, np.ndarray]:
+    """Recover physical B-set displacement, side displacements, and interface force."""
+    expanded = expand_coupled_sides(coupled, q_red)
+    if q_red_ddot is None:
+        left_ddot = None
+        right_ddot = None
+    else:
+        expanded_ddot = expand_coupled_sides(coupled, q_red_ddot)
+        left_ddot = expanded_ddot["left_cb"]
+        right_ddot = expanded_ddot["right_cb"]
+    left = coupled.physical.left
+    right = coupled.physical.right
+    return {
+        "bset": expanded["bset"],
+        "left_cb": expanded["left_cb"],
+        "right_cb": expanded["right_cb"],
+        "left_displacement": recover_displacement(left, expanded["left_cb"]),
+        "right_displacement": recover_displacement(right, expanded["right_cb"]),
+        "left_force": recover_force(left, expanded["left_cb"], left_ddot),
+        "right_force": recover_force(right, expanded["right_cb"], right_ddot),
+    }
+
+
 def write_coupled_delivery(coupled: CoupledReducedModel, out_dir: str | Path) -> Path:
     """Write the coupled reduced matrices, shared basis, and identity tables."""
     directory = Path(out_dir)
@@ -264,8 +368,9 @@ def write_coupled_delivery(coupled: CoupledReducedModel, out_dir: str | Path) ->
         binary=True,
     )
     identity = {
-        "left": str(coupled.physical.left.path),
-        "right": str(coupled.physical.right.path),
+        "kind": "coupled",
+        "left": str(Path(coupled.physical.left.path).resolve()),
+        "right": str(Path(coupled.physical.right.path).resolve()),
         "coupling": "matched physical B-set, then one shared interface basis",
         "bset": coupled.physical.left.bset,
         "bset_map_right": coupled.physical.bset_map.tolist(),

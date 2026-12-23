@@ -330,6 +330,8 @@ def write_reduced_delivery(delivery: Delivery, reduced: ReducedModel, out_dir: s
     matrices.append(reduced.interface_basis)
     op4.write(directory / "reduced.op4", names, matrices, binary=True)
     identity = {
+        "kind": "reduced",
+        "delivery": str(Path(delivery.path).resolve()),
         "source": delivery.source,
         "original_a_set_order": delivery.a_set_order,
         "reduced_a_set_order": "Q-set, kept physical B-set, then interface modes",

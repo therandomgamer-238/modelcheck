@@ -66,6 +66,9 @@ uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --c
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
 uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
 uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
+uv run modeset solve /tmp/plates_coupled --freq 400 --load-point tip --side right --out /tmp/plates_solve
+uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
+uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
 uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
 ```
 
