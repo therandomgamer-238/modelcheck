@@ -1,0 +1,171 @@
+{
+  "delivery": "NASA ShockSat1 Craig-Bampton model from MYSTRAN L-set matrices",
+  "a_set_order": "B-set, then Q-set",
+  "bset_count": 1716,
+  "qset_count": 48,
+  "bset_grids": 286,
+  "qset_first": {
+    "spoint": 8000001,
+    "mode": 1
+  },
+  "qset_last": {
+    "spoint": 8000048,
+    "mode": 48
+  },
+  "load_points": [
+    {
+      "name": "boundary",
+      "grid": 1020300,
+      "component": 3,
+      "where": "B-set degree of freedom"
+    },
+    {
+      "name": "interior",
+      "grid": 7000001,
+      "component": 3,
+      "where": "omitted interior degree of freedom"
+    }
+  ],
+  "craig_bampton_dof": 1764,
+  "full_model_frequency_error": 0.0035254366884649815,
+  "full_model_min_bset_mac": 0.9998008622437314,
+  "band_hz": [
+    38.605290490290834,
+    150.0
+  ],
+  "displacement_reduction": {
+    "interface_modes": 24,
+    "reduced_dof": 72,
+    "frequency": {
+      "cutoff_hz": 150.0,
+      "compared_modes": 9,
+      "max_frequency_error": 0.00015965144687432072,
+      "full_frequencies_hz": [
+        55.15041498612977,
+        73.95518058057677,
+        74.6368164194671,
+        89.16708773710623,
+        107.27139311686823,
+        115.77118030566389,
+        119.26275139824641,
+        123.21560109611129,
+        147.27152725247575
+      ],
+      "reduced_frequencies_hz": [
+        55.14161014258151,
+        73.94856333393433,
+        74.63255632331311,
+        89.1593789989167,
+        107.27145146847045,
+        115.77220572683488,
+        119.26325261980347,
+        123.21718387321796,
+        147.27492774719423
+      ]
+    },
+    "cases": [
+      {
+        "load_point": {
+          "name": "boundary",
+          "grid": 1020300,
+          "component": 3,
+          "where": "B-set degree of freedom"
+        },
+        "displacement_frf_rms_error": 0.03420558322772198,
+        "bset_displacement_frf_rms_error": 0.005928965642529879,
+        "interface_force_frf_rms_error": 0.9818225063902647,
+        "broadband": {
+          "input": "flat force power spectral density of 1 over the sweep band, structural damping 0.02",
+          "displacement_rms_error": 0.0052264190292960755,
+          "interface_force_rms_error": 0.8028997326856179,
+          "net_vertical_force_rms_error": 0.00013665652393483007
+        }
+      },
+      {
+        "load_point": {
+          "name": "interior",
+          "grid": 7000001,
+          "component": 3,
+          "where": "omitted interior degree of freedom"
+        },
+        "displacement_frf_rms_error": 0.0003855895533278288,
+        "bset_displacement_frf_rms_error": 0.0018722192117903561,
+        "interface_force_frf_rms_error": 0.09186900296042284,
+        "broadband": {
+          "input": "flat force power spectral density of 1 over the sweep band, structural damping 0.02",
+          "displacement_rms_error": 1.7300266112698365e-05,
+          "interface_force_rms_error": 0.0041270493945246055,
+          "net_vertical_force_rms_error": 8.268048607884339e-06
+        }
+      }
+    ]
+  },
+  "force_reduction": {
+    "interface_modes": 1016,
+    "reduced_dof": 1064,
+    "frequency": {
+      "cutoff_hz": 150.0,
+      "compared_modes": 9,
+      "max_frequency_error": 0.00015965698900875268,
+      "full_frequencies_hz": [
+        55.15041498612977,
+        73.95518058057677,
+        74.6368164194671,
+        89.16708773710623,
+        107.27139311686823,
+        115.77118030566389,
+        119.26275139824641,
+        123.21560109611129,
+        147.27152725247575
+      ],
+      "reduced_frequencies_hz": [
+        55.1416098369305,
+        73.948555678757,
+        74.63254912445227,
+        89.15935024377414,
+        107.27139083938785,
+        115.77114076526546,
+        119.26272958607649,
+        123.21552177663553,
+        147.2715356510703
+      ]
+    },
+    "cases": [
+      {
+        "load_point": {
+          "name": "boundary",
+          "grid": 1020300,
+          "component": 3,
+          "where": "B-set degree of freedom"
+        },
+        "displacement_frf_rms_error": 1.956070589891124e-09,
+        "bset_displacement_frf_rms_error": 6.916891874142433e-05,
+        "interface_force_frf_rms_error": 0.0001043262963914828,
+        "broadband": {
+          "input": "flat force power spectral density of 1 over the sweep band, structural damping 0.02",
+          "displacement_rms_error": 2.586778142982974e-10,
+          "interface_force_rms_error": 1.5161044259473964e-06,
+          "net_vertical_force_rms_error": 1.3842158396801166e-12
+        }
+      },
+      {
+        "load_point": {
+          "name": "interior",
+          "grid": 7000001,
+          "component": 3,
+          "where": "omitted interior degree of freedom"
+        },
+        "displacement_frf_rms_error": 1.152660110908757e-11,
+        "bset_displacement_frf_rms_error": 6.962572296963461e-07,
+        "interface_force_frf_rms_error": 9.882808927596649e-05,
+        "broadband": {
+          "input": "flat force power spectral density of 1 over the sweep band, structural damping 0.02",
+          "displacement_rms_error": 6.632293523232185e-13,
+          "interface_force_rms_error": 5.805442750810477e-07,
+          "net_vertical_force_rms_error": 3.389020448377483e-13
+        }
+      }
+    ]
+  },
+  "note": "24 interface modes hold the frequency and displacement gates. A force applied on the B-set needs 1016 interface modes before the local interface-force FRF error falls under 1 percent. Net vertical interface force is already accurate with 24 modes."
+}

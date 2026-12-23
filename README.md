@@ -88,6 +88,12 @@ A generated high B-set delivery is written and read with:
 uv run python -m proofs.high_bset_delivery.run_delivery
 ```
 
+The NASA ShockSat Craig-Bampton delivery, with a 1,716 degree-of-freedom B-set, is read and reduced with:
+
+```bash
+uv run python -m proofs.shocksat_delivery.run_delivery
+```
+
 The publishing outline and validation suite are in `docs/mode-set-tool-plan.md`.
 
 ## License

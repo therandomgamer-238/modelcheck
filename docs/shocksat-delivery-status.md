@@ -1,6 +1,6 @@
 # ShockSat Craig-Bampton delivery status
 
-CRO-7 still needs a Craig-Bampton OP4 from a public finite-element model with a large B-set. The pyYeti outboard delivery is a real Nastran OP4, and its B-set has 24 degrees of freedom. The 98 degree-of-freedom plate OP4 was generated from the plate proof, not from an external model.
+The public high B-set delivery is the NASA ShockSat1 Craig-Bampton model in `data/craig_bampton_deliveries/shocksat`.
 
 ## Public model
 
@@ -24,8 +24,40 @@ MYSTRAN 19.0.0 ran the structural deck with `PARAM,K6ROT,100.`. The free-free fr
 | 8 | 73.72 | 70.93 |
 | 9 | 74.39 | 73.32 |
 
-The bottom face of the bottom box has 286 grids within 0.15 inch of the minimum structural z. That face is the candidate B-set, 1,716 degrees of freedom if all six components are retained.
+MYSTRAN hung while writing `OUTPUT4` for this model, and the OP4 file stayed empty. The L-set stiffness and mass scratch files from that run were kept. Those matrices have 399,054 degrees of freedom. 202,148 of them, mostly rotations, have zero mass. The fixed-interface eigenproblem still returns the low-frequency modes.
 
-## What is still open
+## Craig-Bampton delivery
 
-A Craig-Bampton OP4 was not written. MYSTRAN 15.2 could not factor this model: the banded Lanczos matrix needed about 813 GB. MYSTRAN 19 solved the modes with SuperLU. The same MYSTRAN 19 run hung when `OUTPUT4` was requested for `KGG,MGG` or `KLL,MLL`, and the OP4 file stayed empty. This environment has no Nastran, so the ShockSat Craig-Bampton delivery is not finished.
+The B-set is the bottom face of the bottom box: 286 grids within 0.15 inch of the minimum structural z, components 1 through 6, 1,716 degrees of freedom. The Q-set is 48 fixed-interface modes up to 348 Hz, SPOINTs 8000001 through 8000048. The Craig-Bampton model has 1,764 degrees of freedom.
+
+The same L-set matrices give free-free modes at 55.06 Hz, 73.72 Hz, and 74.39 Hz. The Craig-Bampton model matches the first 8 elastic modes of that full model to 0.35 percent. The minimum B-set MAC is 0.9998.
+
+Load points:
+
+- boundary: grid 1020300, component 3, on the B-set
+- interior: grid 7000001, component 3, the top of the model, an omitted degree of freedom
+
+`mug1` recovers those displacements. `ltm_a` and `ltm_d` recover the physical B-set force.
+
+## Reduction
+
+The check band is 38.6 Hz to 150 Hz, with 2 percent structural damping.
+
+| Interface modes | Reduced size | What it holds |
+| --- | --- | --- |
+| 24 | 72 | Frequency error 0.016 percent. Boundary displacement FRF error 3.4 percent. Interior displacement FRF error 0.039 percent. Net vertical interface-force RMS error 0.014 percent for the boundary load. |
+| 1016 | 1064 | Local interface-force FRF error 0.010 percent for the boundary load and 0.010 percent for the interior load. |
+
+A force applied on this B-set is recovered as a local nodal force only after most of the interface modes are kept. Net interface force and displacement do not need that many modes. The plate proofs reached the local-force gate with a much smaller fraction of the B-set.
+
+Rebuild the delivery from the MYSTRAN scratch files with:
+
+```bash
+uv run python -m proofs.shocksat_delivery.build_delivery
+```
+
+Read the written OP4 and repeat the reduction check with:
+
+```bash
+uv run python -m proofs.shocksat_delivery.run_delivery
+```
