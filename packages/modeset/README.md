@@ -48,7 +48,7 @@ uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --
 
 The output directory holds the reduced OP4 matrices, the B-set expansion, the reduced output and load transformations, and the identity tables.
 
-Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`. Add a load residual with `--load-residual`. The ShockSat delivery defaults to the boundary-load residual. Pass `--load-residual none` to reduce with characteristic modes only.
+Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`. The ShockSat delivery defaults to an 81-grid patch. Pass `--patch-grids 0` to reduce the whole B-set. Add an optional load residual with `--load-residual boundary`.
 
 ```bash
 uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --out /tmp/shocksat_reduced
