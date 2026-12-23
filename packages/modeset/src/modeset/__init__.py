@@ -9,7 +9,13 @@ from modeset.recover import (
     recover_displacement,
     recover_force,
 )
-from modeset.reduce import ReducedModel, reduce_bset, write_reduced_delivery
+from modeset.reduce import (
+    ReducedModel,
+    nearest_bset_patch,
+    polynomial_interface_basis,
+    reduce_bset,
+    write_reduced_delivery,
+)
 
 __all__ = [
     "CheckReport",
@@ -23,6 +29,8 @@ __all__ = [
     "recover_bset_displacement",
     "recover_displacement",
     "recover_force",
+    "nearest_bset_patch",
+    "polynomial_interface_basis",
     "reduce_bset",
     "write_reduced_delivery",
 ]

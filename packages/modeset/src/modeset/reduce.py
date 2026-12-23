@@ -134,6 +134,21 @@ def reduce_bset(
     )
 
 
+def _bset_coordinates(delivery: Delivery) -> tuple[np.ndarray, list[int]]:
+    coords = []
+    components = []
+    for item in delivery.bset:
+        xyz = delivery.grids.get(int(item["grid"]))
+        if xyz is None:
+            raise ValueError("interface baseline needs B-set grid coordinates")
+        coords.append((xyz["x"], xyz["y"], xyz["z"]))
+        components.append(int(item["component"]))
+    xyz = np.array(coords, dtype=float)
+    if np.allclose(xyz, 0.0):
+        raise ValueError("interface baseline needs B-set grid coordinates")
+    return xyz, components
+
+
 def rigid_interface_basis(delivery: Delivery) -> np.ndarray:
     """Rigid motions of the B-set from the delivered grid coordinates."""
     components = sorted({int(item["component"]) for item in delivery.bset})
@@ -173,6 +188,80 @@ def rigid_interface_basis(delivery: Delivery) -> np.ndarray:
     q, r = np.linalg.qr(basis)
     rank = int(np.sum(np.abs(np.diag(r)) > 1.0e-10))
     return q[:, :rank]
+
+
+def polynomial_interface_basis(delivery: Delivery) -> np.ndarray:
+    """Rigid interface plus low-order stretch, shear, and bending fields."""
+    rigid = rigid_interface_basis(delivery)
+    xyz, components = _bset_coordinates(delivery)
+    center = xyz.mean(axis=0)
+    span = np.max(np.abs(xyz - center), axis=0)
+    span[span == 0.0] = 1.0
+    scaled = (xyz - center) / span
+    extra = []
+    for axis in range(3):
+        if float(np.max(np.abs(scaled[:, axis]))) <= 1.0e-12:
+            continue
+        linear = scaled[:, axis]
+        quadratic = linear * linear
+        for field in (linear, quadratic):
+            column_block = np.zeros((delivery.n_bset, 6))
+            for i, component in enumerate(components):
+                if 1 <= component <= 6:
+                    column_block[i, component - 1] = field[i]
+            extra.append(column_block)
+    if not extra:
+        return rigid
+    extra_basis = np.hstack(extra)
+    extra_basis = extra_basis - rigid @ (rigid.T @ extra_basis)
+    q_extra, r = np.linalg.qr(extra_basis)
+    keep = np.abs(np.diag(r)) > 1.0e-10
+    if not np.any(keep):
+        return rigid
+    return np.column_stack([rigid, q_extra[:, keep]])
+
+
+def nearest_bset_patch(
+    delivery: Delivery,
+    grid_count: int,
+    origin_grid: int | None = None,
+) -> list[tuple[int, int]]:
+    """Keep the nearest B-set grids physical around a load grid."""
+    if grid_count < 1:
+        raise ValueError("keep at least one physical B-set grid in the patch")
+    if origin_grid is None:
+        lookup = delivery.bset_lookup()
+        for point in delivery.load_points:
+            if (point.grid, point.component) in lookup:
+                origin_grid = point.grid
+                break
+        if origin_grid is None and delivery.load_points:
+            origin_grid = delivery.load_points[0].grid
+    if origin_grid is None:
+        raise ValueError("a physical patch needs a load-point grid")
+    origin = delivery.grids.get(int(origin_grid))
+    if origin is None:
+        raise ValueError(f"patch origin grid {origin_grid} has no coordinates")
+    origin_xyz = np.array([origin["x"], origin["y"], origin["z"]], dtype=float)
+    grids = sorted({int(item["grid"]) for item in delivery.bset})
+    ranked = sorted(
+        grids,
+        key=lambda grid: float(
+            np.linalg.norm(
+                np.array(
+                    [
+                        delivery.grids[grid]["x"],
+                        delivery.grids[grid]["y"],
+                        delivery.grids[grid]["z"],
+                    ],
+                    dtype=float,
+                )
+                - origin_xyz
+            )
+        ),
+    )
+    wanted = set(ranked[: min(int(grid_count), len(ranked))])
+    return [(int(item["grid"]), int(item["component"])) for item in delivery.bset if int(item["grid"]) in wanted]
 
 
 def write_reduced_delivery(delivery: Delivery, reduced: ReducedModel, out_dir: str | Path) -> Path:

@@ -15,10 +15,17 @@ from modeset.recover import (
     recover_force,
     recover_load_point_displacement,
 )
-from modeset.reduce import ReducedModel, reduce_bset, rigid_interface_basis
+from modeset.reduce import (
+    ReducedModel,
+    nearest_bset_patch,
+    polynomial_interface_basis,
+    reduce_bset,
+    rigid_interface_basis,
+)
 
 GATE = {
     "max_frequency_error": 0.01,
+    "min_mac": 0.95,
     "displacement_frf_rms_error": 0.05,
     "bset_displacement_frf_rms_error": 0.05,
     "force_frf_rms_error": 0.10,
@@ -58,9 +65,46 @@ class CheckReport:
         }
 
 
+def _symmetric(matrix: np.ndarray) -> np.ndarray:
+    return 0.5 * (matrix + matrix.T)
+
+
 def _frequencies(mass: np.ndarray, stiffness: np.ndarray) -> np.ndarray:
-    values = eigh(stiffness, mass, eigvals_only=True)
+    values = eigh(_symmetric(stiffness), _symmetric(mass), eigvals_only=True)
     return np.sqrt(np.clip(values, 0.0, None)) / (2.0 * np.pi)
+
+
+def _modes(mass: np.ndarray, stiffness: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    values, vectors = eigh(_symmetric(stiffness), _symmetric(mass))
+    frequencies = np.sqrt(np.clip(values, 0.0, None)) / (2.0 * np.pi)
+    return frequencies, vectors
+
+
+def _mac_value(a: np.ndarray, b: np.ndarray) -> float:
+    denom = float(np.vdot(a, a).real * np.vdot(b, b).real)
+    if denom <= 0.0:
+        return 0.0
+    return float(np.abs(np.vdot(a, b)) ** 2 / denom)
+
+
+def _pair_modes(full_modes: np.ndarray, reduced_modes: np.ndarray, n_compare: int) -> tuple[np.ndarray, np.ndarray]:
+    used: set[int] = set()
+    macs = np.zeros(n_compare)
+    index = np.zeros(n_compare, dtype=int)
+    for i in range(n_compare):
+        best = -1.0
+        best_j = 0
+        for j in range(reduced_modes.shape[1]):
+            if j in used:
+                continue
+            value = _mac_value(full_modes[:, i], reduced_modes[:, j])
+            if value > best:
+                best = value
+                best_j = j
+        used.add(best_j)
+        macs[i] = best
+        index[i] = best_j
+    return macs, index
 
 
 def _solve(mass: np.ndarray, stiffness: np.ndarray, force: np.ndarray, omega: float, loss: float) -> np.ndarray:
@@ -133,25 +177,43 @@ def _identity_case(delivery: Delivery, reduced: ReducedModel) -> CaseResult:
 
 
 def _mode_case(delivery: Delivery, reduced: ReducedModel, cutoff_hz: float) -> CaseResult:
-    full_hz = _frequencies(delivery.mass, delivery.stiffness)
-    red_hz = _frequencies(reduced.mass, reduced.stiffness)
+    full_hz, full_vec = _modes(delivery.mass, delivery.stiffness)
+    red_hz, red_vec = _modes(reduced.mass, reduced.stiffness)
     floor = 1.0 if cutoff_hz > 1.0 else 1.0e-3
-    full_flex = full_hz[(full_hz > floor) & (full_hz < cutoff_hz)]
-    red_flex = red_hz[(red_hz > floor) & (red_hz < cutoff_hz)]
+    full_mask = (full_hz > floor) & (full_hz < cutoff_hz)
+    red_mask = (red_hz > floor) & (red_hz < cutoff_hz)
+    full_flex = full_hz[full_mask]
+    red_flex = red_hz[red_mask]
     count = min(full_flex.size, red_flex.size)
     if count == 0:
         return CaseResult(name="modes", passed=False, detail={"compared_modes": 0, "cutoff_hz": cutoff_hz})
-    error = np.abs(red_flex[:count] - full_flex[:count]) / full_flex[:count]
+    red_cb = reduced.transform @ red_vec[:, red_mask]
+    full_cb = full_vec[:, full_mask]
+    if delivery.displacement_otm is not None:
+        full_shapes = delivery.displacement_otm @ full_cb
+        red_shapes = delivery.displacement_otm @ red_cb
+        mac_space = "recovered physical displacement"
+    else:
+        full_shapes = full_cb
+        red_shapes = red_cb
+        mac_space = "Craig-Bampton coordinates"
+    macs, pairing = _pair_modes(full_shapes, red_shapes, int(count))
+    paired_hz = red_flex[pairing]
+    error = np.abs(paired_hz - full_flex[:count]) / full_flex[:count]
     max_error = float(np.max(error))
+    min_mac = float(np.min(macs))
     return CaseResult(
         name="modes",
-        passed=max_error <= GATE["max_frequency_error"],
+        passed=max_error <= GATE["max_frequency_error"] and min_mac >= GATE["min_mac"],
         detail={
             "cutoff_hz": cutoff_hz,
             "compared_modes": int(count),
             "max_frequency_error": max_error,
+            "min_mac": min_mac,
+            "mac": macs.tolist(),
+            "mac_space": mac_space,
             "full_frequencies_hz": full_flex[:count].tolist(),
-            "reduced_frequencies_hz": red_flex[:count].tolist(),
+            "reduced_frequencies_hz": paired_hz.tolist(),
         },
     )
 
@@ -293,21 +355,33 @@ def _band_cases(
     return cases
 
 
+def _baseline_metrics(delivery: Delivery, basis: np.ndarray, cutoff_hz: float) -> tuple[ReducedModel, CaseResult]:
+    model = reduce_bset(delivery, n_keep=basis.shape[1], basis=basis)
+    return model, _mode_case(delivery, model, cutoff_hz)
+
+
 def _baseline_case(delivery: Delivery, reduced: ReducedModel, cutoff_hz: float) -> CaseResult:
     try:
         rigid = rigid_interface_basis(delivery)
+        polynomial = polynomial_interface_basis(delivery)
     except ValueError as exc:
         return CaseResult(name="baselines", passed=True, detail={"skipped": str(exc)})
-    rigid_model = reduce_bset(delivery, n_keep=rigid.shape[1], basis=rigid)
+    rigid_model, rigid_modes = _baseline_metrics(delivery, rigid, cutoff_hz)
+    poly_model, poly_modes = _baseline_metrics(delivery, polynomial, cutoff_hz)
     ccm_modes = _mode_case(delivery, reduced, cutoff_hz)
-    rigid_modes = _mode_case(delivery, rigid_model, cutoff_hz)
     ccm_error = ccm_modes.detail.get("max_frequency_error")
     rigid_error = rigid_modes.detail.get("max_frequency_error")
+    poly_error = poly_modes.detail.get("max_frequency_error")
+    ccm_mac = ccm_modes.detail.get("min_mac")
     passed = bool(
         ccm_error is not None
         and rigid_error is not None
+        and poly_error is not None
+        and ccm_mac is not None
         and ccm_error <= GATE["max_frequency_error"]
+        and ccm_mac >= GATE["min_mac"]
         and ccm_error <= rigid_error + 1.0e-12
+        and ccm_error <= poly_error + 1.0e-12
     )
     return CaseResult(
         name="baselines",
@@ -315,9 +389,15 @@ def _baseline_case(delivery: Delivery, reduced: ReducedModel, cutoff_hz: float) 
         detail={
             "characteristic_constraint_modes": reduced.n_interface_kept,
             "characteristic_constraint_frequency_error": ccm_error,
+            "characteristic_constraint_min_mac": ccm_mac,
             "rigid_interface_coordinates": int(rigid.shape[1]),
             "rigid_interface_frequency_error": rigid_error,
+            "rigid_interface_min_mac": rigid_modes.detail.get("min_mac"),
             "rigid_reduced_dof": rigid_model.ndof,
+            "polynomial_interface_coordinates": int(polynomial.shape[1]),
+            "polynomial_interface_frequency_error": poly_error,
+            "polynomial_interface_min_mac": poly_modes.detail.get("min_mac"),
+            "polynomial_reduced_dof": poly_model.ndof,
         },
     )
 
@@ -346,10 +426,15 @@ def check_delivery(
     cutoff_hz: float | None = None,
     loss: float = 0.02,
     keep_physical: list[tuple[int, int]] | None = None,
+    patch_grids: int | None = None,
+    patch_origin: int | None = None,
     freq_hz: np.ndarray | None = None,
 ) -> CheckReport:
     """Run the validation suite against the unreduced Craig-Bampton model."""
-    reduced = reduce_bset(delivery, n_keep, keep_physical=keep_physical)
+    kept = list(keep_physical or [])
+    if patch_grids is not None:
+        kept.extend(nearest_bset_patch(delivery, patch_grids, origin_grid=patch_origin))
+    reduced = reduce_bset(delivery, n_keep, keep_physical=kept or None)
     cutoff, default_freq = _default_band(delivery, cutoff_hz)
     band = default_freq if freq_hz is None else np.asarray(freq_hz, dtype=float)
     cases = [

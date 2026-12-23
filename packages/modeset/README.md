@@ -13,7 +13,7 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results a
 - **delivery.** Read OP4 mass and stiffness, ASM grids, PCH recovery maps, and identity tables.
 - **reduce.** Characteristic constraint modes and the reduced mass and stiffness.
 - **recover.** Expand the B-set, apply output and load transformations, and project load-point forces.
-- **check.** Identities, modes, frequency response, broadband force, recovery, and a rigid-interface baseline, each with a written pass or fail.
+- **check.** Identities, modes with MAC, frequency response, broadband force, recovery, and rigid-interface plus polynomial baselines, each with a written pass or fail.
 
 A reduced model writes `tb`, the transformation from reduced coordinates back to Craig-Bampton coordinates, and `phib`, the retained interface modes. Physical B-set displacement is `phib` times the interface-mode amplitudes, with any kept physical B-set degrees of freedom copied through. Interface force is the delivered load transformation applied to the expanded Craig-Bampton coordinates and accelerations.
 
@@ -48,16 +48,18 @@ uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --
 
 The output directory holds the reduced OP4 matrices, the B-set expansion, the reduced output and load transformations, and the identity tables.
 
-Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`.
+Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`.
 
 ```bash
-uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --keep-grid 1020300 --out /tmp/shocksat_reduced
+uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --patch-grids 49 --out /tmp/shocksat_reduced
 ```
 
 ## Check one delivery
 
 ```bash
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
+uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17 --out /tmp/plate_check.json
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49 --out /tmp/shocksat_check.json
 ```
 
 `check` exits with status 1 when a required case fails.

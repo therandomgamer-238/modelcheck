@@ -8,4 +8,4 @@ This delivery is generated in this repository from the large two-plate Craig-Bam
 - Q-set: 24 fixed-interface modes
 - A-set order in the OP4: Q-set, then B-set
 
-The OP4 holds mass and stiffness. Identity tables keep the B-set grids and components, the Q-set SPOINTs, and the tip and interface load points. Force recovery for omitted interior loads on this model stays in the plate proof, which builds the output and load transformations from the plate matrices.
+The OP4 holds mass, stiffness, the output transformation `mug1`, and the plate-1 interface-force load transformations `ltm_a` and `ltm_d`. Identity tables keep the B-set grids and components, the Q-set SPOINTs, recovery rows, grid coordinates, and the tip and interface load points. The omitted tip load is projected through `mug1`. Interface force is recovered with the delivered load transformation.

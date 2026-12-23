@@ -52,7 +52,7 @@ A force applied on this B-set is recovered as a local nodal force only after mos
 
 Keeping the loaded boundary grid physical changes the driven-force result. With 24 interface modes and that one grid left physical, the reduced model has 78 degrees of freedom. The driven-point force FRF error is 0.0024 percent. The same 24 modes with the whole B-set reduced miss that driven force by 99 percent. The unloaded boundary reactions are still wrong: their error is 45 percent of the total interface-force norm.
 
-A physical patch around the load improves those reactions. The 49 nearest B-set grids plus 24 interface modes give 366 degrees of freedom and a reaction-force error of 7.7 percent of the total force. The 81 nearest grids give 558 degrees of freedom and 2.3 percent.
+A physical patch around the load improves those reactions. The 49 nearest B-set grids plus 24 interface modes give 366 degrees of freedom and a reaction-force error of 7.7 percent of the total force. The packaged checker with that patch holds the 10 percent local-force gate: boundary force FRF error 7.7 percent, interior force FRF error 9.0 percent. The 81 nearest grids give 558 degrees of freedom and 2.3 percent.
 
 Rebuild the delivery from the MYSTRAN scratch files with:
 
@@ -70,4 +70,5 @@ The local-force patch check is:
 
 ```bash
 uv run python -m proofs.shocksat_delivery.force_local
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49
 ```

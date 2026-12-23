@@ -22,8 +22,8 @@ A load point is a grid and component where a force may be applied, including an 
 | Frequency band and broadband force | Plate proof, 247 to 10285 Hz | 9 interface modes failed the interface-load gate. 13 modes passed: interface-load displacement FRF RMS error 4.6 percent |
 | Reduced B-set coupling | Two plates, same 13 interface modes | Coupled size 37 against 58. Frequency error 0.018 percent. Net interface-force error 0.0003 percent |
 | Real OP4 delivery | pyYeti outboard, Nastran 2020 | OP4, grids, B-set, Q-set, and recovery tables read. 6 interface modes held the band through 50 Hz |
-| High B-set delivery | Generated plate OP4, 98 B-set degrees of freedom | OP4 and identities read back. 17 interface modes were required for the interface-load band gate |
-| Public high B-set delivery | NASA ShockSat1, 1,716 B-set degrees of freedom | Craig-Bampton OP4 matches the full model to 0.35 percent. 24 interface modes hold frequency and displacement. Keeping the loaded grid physical recovers the driven force. 81 nearby physical grids bring the reaction-force error to 2.3 percent of the total force. |
+| High B-set delivery | Generated plate OP4, 98 B-set degrees of freedom | OP4, identities, `mug1`, and interface-force LTMs read back. 17 interface modes hold the tip and interface loads, including omitted-interior force recovery |
+| Public high B-set delivery | NASA ShockSat1, 1,716 B-set degrees of freedom | Craig-Bampton OP4 matches the full model to 0.35 percent. 24 interface modes hold frequency and displacement. A 49-grid physical patch plus 24 modes gives 366 degrees of freedom and holds local nodal force inside 10 percent. |
 
 The real deliveries are in `data/craig_bampton_deliveries/pyyeti_outboard` and `data/craig_bampton_deliveries/shocksat`. The pyYeti B-set has 24 degrees of freedom. The ShockSat B-set has 1,716.
 
@@ -54,7 +54,7 @@ Nastran remains the usual way to create the Craig-Bampton delivery. This tool st
 
 1. Keep the plate proof, the coupling check, and the real delivery as regression cases.
 2. The plate interface-load band gate is closed by selecting the interface-mode count from that gate.
-3. The ShockSat Craig-Bampton OP4 checks a public model with a 1,716 degree-of-freedom B-set. Local interface-force recovery on that B-set needs far more modes than the plate proofs.
+3. The ShockSat Craig-Bampton OP4 checks a public model with a 1,716 degree-of-freedom B-set. Local interface-force recovery on that B-set uses a physical patch around the load, so the reduced model stays much smaller than the delivered B-set.
 4. Package the reader, reducer, recovery, and checker separately from the vibration time-history tools.
 5. Published in this repository with the method note, the suite results, and the delivery license notices. `modeset` installs from `packages/modeset`. The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 
@@ -71,4 +71,6 @@ uv run python -m proofs.high_bset_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.force_local
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50
+uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49
 ```

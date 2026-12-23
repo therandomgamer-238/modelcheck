@@ -9,7 +9,7 @@ from pathlib import Path
 
 from modeset.check import check_delivery
 from modeset.delivery import read_delivery
-from modeset.reduce import reduce_bset, write_reduced_delivery
+from modeset.reduce import nearest_bset_patch, reduce_bset, write_reduced_delivery
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,6 +39,18 @@ def _build_parser() -> argparse.ArgumentParser:
         default=[],
         help="Keep a physical B-set grid as GRID or GRID.COMP. Repeat as needed.",
     )
+    reduce_cmd.add_argument(
+        "--patch-grids",
+        type=int,
+        default=None,
+        help="Keep this many nearest B-set grids physical around the load.",
+    )
+    reduce_cmd.add_argument(
+        "--patch-origin",
+        type=int,
+        default=None,
+        help="Grid used as the physical-patch origin. Defaults to the first B-set load point.",
+    )
     reduce_cmd.set_defaults(handler=_cmd_reduce)
 
     check_cmd = sub.add_parser("check", help="Run the validation suite on one delivery.")
@@ -52,6 +64,18 @@ def _build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="Keep a physical B-set grid as GRID or GRID.COMP. Repeat as needed.",
+    )
+    check_cmd.add_argument(
+        "--patch-grids",
+        type=int,
+        default=None,
+        help="Keep this many nearest B-set grids physical around the load.",
+    )
+    check_cmd.add_argument(
+        "--patch-origin",
+        type=int,
+        default=None,
+        help="Grid used as the physical-patch origin. Defaults to the first B-set load point.",
     )
     check_cmd.set_defaults(handler=_cmd_check)
 
@@ -75,9 +99,16 @@ def _parse_keep_grid(values: list[str], delivery) -> list[tuple[int, int]]:
     return kept
 
 
+def _keep_physical(args: argparse.Namespace, delivery) -> list[tuple[int, int]]:
+    kept = _parse_keep_grid(args.keep_grid, delivery)
+    if args.patch_grids is not None:
+        kept.extend(nearest_bset_patch(delivery, args.patch_grids, origin_grid=args.patch_origin))
+    return kept
+
+
 def _cmd_reduce(args: argparse.Namespace) -> int:
     delivery = read_delivery(args.delivery)
-    reduced = reduce_bset(delivery, args.modes, keep_physical=_parse_keep_grid(args.keep_grid, delivery))
+    reduced = reduce_bset(delivery, args.modes, keep_physical=_keep_physical(args, delivery) or None)
     write_reduced_delivery(delivery, reduced, args.out)
     print(
         json.dumps(
@@ -103,7 +134,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
         args.modes,
         cutoff_hz=args.cutoff,
         loss=args.loss,
-        keep_physical=_parse_keep_grid(args.keep_grid, delivery),
+        keep_physical=_keep_physical(args, delivery) or None,
     )
     payload = report.to_dict()
     text = json.dumps(payload, indent=2)

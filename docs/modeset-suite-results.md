@@ -1,6 +1,6 @@
 # Mode-set suite results
 
-These results check a reduced Craig-Bampton B-set against the unreduced Craig-Bampton model. Physical B-set displacement is recovered by expanding the retained interface modes. Interface force is recovered with the delivered load transformation, or with the component residual in the plate proofs.
+These results check a reduced Craig-Bampton B-set against the unreduced Craig-Bampton model. Physical B-set displacement is recovered by expanding the retained interface modes. Interface force is recovered with the delivered load transformation.
 
 The method is in `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`.
 
@@ -36,7 +36,7 @@ The Siemens Nastran 2020 delivery has a 24 degree-of-freedom B-set and a 22 mode
 
 Source: `proofs/high_bset_delivery/delivery_results.json`.
 
-The generated plate OP4 has a 98 degree-of-freedom B-set. Seventeen interface modes held frequency error at 0.010 percent. Interface-load displacement FRF error is 2.9 percent. Force recovery for omitted interior loads on this generated OP4 stays in the plate proof.
+The generated plate OP4 has a 98 degree-of-freedom B-set. Seventeen interface modes held frequency error at 0.010 percent. Interface-load displacement FRF error is 2.9 percent. The OP4 now carries `mug1`, `ltm_a`, and `ltm_d`, so the omitted tip load and plate-1 interface force recover through the packaged delivery path.
 
 ## NASA ShockSat1 delivery
 
@@ -53,21 +53,25 @@ A force applied on this B-set is recovered as a local nodal force only after mos
 
 Keeping the loaded boundary grid physical changes the driven-force result. With 24 interface modes and grid 1020300 left physical, the reduced model has 78 degrees of freedom. The driven-point force FRF error is 0.0024 percent. The unloaded boundary reactions still have 45 percent error of the total interface-force norm. The 49 nearest B-set grids plus 24 interface modes give 366 degrees of freedom and a reaction-force error of 7.7 percent. The 81 nearest grids give 558 degrees of freedom and 2.3 percent.
 
+The packaged checker uses that 49-grid patch for local nodal-force recovery. Reduced size is 366. Boundary local-force FRF error is 7.7 percent. Interior local-force FRF error is 9.0 percent. Both stay inside the 10 percent force gate, and the reduced model remains far smaller than the 1,716 degree-of-freedom B-set.
+
 ## Packaged checker
 
-`modeset check` runs identities, modes, frequency response, broadband force, recovery, and a rigid-interface baseline against the unreduced Craig-Bampton delivery. Modes below 1 Hz are treated as rigid-body or residual free-free motion and are left out of the frequency comparison.
+`modeset check` runs identities, modes with MAC, frequency response, broadband force, recovery, and rigid-interface plus polynomial baselines against the unreduced Craig-Bampton delivery. Modes below 1 Hz are treated as rigid-body or residual free-free motion and are left out of the frequency comparison. MAC is computed on recovered physical displacement when the delivery has an output transformation.
 
 ```bash
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
-uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49
 ```
 
-The outboard check with 6 modes passes. Frequency error is 0.0095 percent. Boundary displacement FRF error is 0.037 percent. Force is recovered through `mef1`, with boundary force FRF error 1.4 percent.
+The outboard check with 6 modes passes. Frequency error is 0.0095 percent. Minimum MAC is 0.999999. Boundary displacement FRF error is 0.037 percent. Force is recovered through `mef1`, with boundary force FRF error 1.4 percent. The rigid baseline frequency error is 29 percent. The polynomial baseline frequency error is 33 percent.
 
-The plate delivery check with 17 modes passes on the interface load point. Frequency error is 0.010 percent. Interface displacement FRF error is 1.1 percent. The tip load is skipped: that omitted interior grid has no output-transformation row in this OP4. Force recovery stays in the plate proof. The rigid baseline is skipped: that identity table has no B-set grid coordinates.
+The plate delivery check with 17 modes passes on both the tip and interface load points. Frequency error is 0.010 percent. Minimum MAC is 0.99993. Tip displacement FRF error is 0.0014 percent. Interface displacement FRF error is 1.1 percent. Tip force FRF error is 0.035 percent. Interface force FRF error is 2.1 percent. The rigid baseline frequency error is 362 percent. The polynomial baseline frequency error is 3.5 percent.
 
-The ShockSat check with 24 modes holds identities, elastic frequencies, displacement, and the rigid-interface baseline. Frequency error is 0.016 percent. The checker band is 27.6 Hz to 150 Hz. Boundary displacement FRF error is 2.6 percent. Interior displacement FRF error is 0.023 percent. Force is recovered through `ltm_a` and `ltm_d`. Boundary local-force FRF error is 98 percent, and boundary broadband force RMS error is 80 percent, so the broadband and recovery force gates fail. Interior local-force FRF error is 9.1 percent. Net interface-force FRF error stays under 0.12 percent. Local nodal force on that B-set still needs most interface modes or a physical patch around the load.
+The ShockSat check with 24 modes and no physical patch holds identities, elastic frequencies, MAC, displacement, and the baselines. Frequency error is 0.0060 percent. Minimum MAC is 0.99979. Boundary local-force FRF error is 98 percent, and boundary broadband force RMS error is 80 percent, so the broadband and recovery force gates fail.
+
+The ShockSat check with 24 modes and a 49-grid physical patch passes. Reduced size is 366. Frequency error is 0.011 percent. Minimum MAC is 0.99983. Boundary displacement FRF error is 0.12 percent. Interior displacement FRF error is 0.019 percent. Boundary local-force FRF error is 7.7 percent. Interior local-force FRF error is 9.0 percent. Force is recovered through `ltm_a` and `ltm_d`. Physical B-set displacement is expanded from the retained interface modes and the kept patch grids.
 
 ## Commands that regenerate these results
 
@@ -81,5 +85,5 @@ uv run python -m proofs.shocksat_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.force_local
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17
-uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49
 ```

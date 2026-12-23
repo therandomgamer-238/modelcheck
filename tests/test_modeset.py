@@ -15,7 +15,7 @@ from modeset.recover import (
     recover_bset_displacement,
     recover_force,
 )
-from modeset.reduce import reduce_bset, write_reduced_delivery
+from modeset.reduce import nearest_bset_patch, reduce_bset, write_reduced_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTBOARD = ROOT / "data" / "craig_bampton_deliveries" / "pyyeti_outboard"
@@ -63,12 +63,25 @@ def test_plate_delivery_reduces_the_98_dof_bset():
     delivery = read_delivery(PLATE)
     assert delivery.n_bset == 98
     assert delivery.a_set_order == "Q-set, then B-set"
+    assert delivery.displacement_otm is not None
+    assert delivery.force_ltm_a is not None
+    assert delivery.force_ltm_d is not None
     reduced = reduce_bset(delivery, 17)
     assert reduced.ndof == 41
     q_red = np.zeros(reduced.ndof)
     q_red[-1] = 1.0
-    bset = recover_bset_displacement(delivery, expand_bset(reduced, q_red))
+    q_cb = expand_bset(reduced, q_red)
+    bset = recover_bset_displacement(delivery, q_cb)
     assert np.linalg.norm(bset) > 0.0
+    force = recover_force(delivery, q_cb, np.zeros_like(q_cb))
+    assert force.shape == (98,)
+    tip = delivery.load_points[0]
+    assert tip.where == "omitted interior degree of freedom"
+    force_cb = project_load_point(delivery, tip)
+    force_red = project_load_point(delivery, tip, reduced)
+    assert np.allclose(force_red, reduced.transform.T @ force_cb)
+    assert reduced.displacement_otm is not None
+    assert reduced.force_ltm_a is not None
 
 
 def test_shocksat_reader_keeps_the_1716_dof_bset_and_force_ltm():
@@ -95,6 +108,26 @@ def test_outboard_checker_recovers_force_and_passes():
     recovery = next(case for case in report.cases if case.name == "recovery")
     assert recovery.detail["force"].startswith("load transformation")
     assert all("force_frf_rms_error" in item for item in recovery.detail["load_points"])
+    modes = next(case for case in report.cases if case.name == "modes")
+    assert modes.detail["min_mac"] >= 0.95
+    baselines = next(case for case in report.cases if case.name == "baselines")
+    assert "polynomial_interface_frequency_error" in baselines.detail
+
+
+def test_plate_checker_recovers_tip_load_and_interface_force():
+    delivery = read_delivery(PLATE)
+    report = check_delivery(delivery, 17)
+    assert report.passed
+    recovery = next(case for case in report.cases if case.name == "recovery")
+    assert recovery.detail["force"].startswith("load transformation")
+    names = {item["load_point"]["name"] for item in recovery.detail["load_points"]}
+    assert names == {"tip", "interface"}
+    assert all("force_frf_rms_error" in item for item in recovery.detail["load_points"])
+    modes = next(case for case in report.cases if case.name == "modes")
+    assert modes.detail["min_mac"] >= 0.95
+    baselines = next(case for case in report.cases if case.name == "baselines")
+    assert baselines.passed
+    assert baselines.detail["polynomial_interface_coordinates"] > baselines.detail["rigid_interface_coordinates"]
 
 
 def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
@@ -112,6 +145,25 @@ def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
     identities = next(case for case in report.cases if case.name == "identities")
     assert identities.passed
     assert identities.detail["bset_count"] == 1716
+    assert modes.detail["min_mac"] >= 0.95
+    baselines = next(case for case in report.cases if case.name == "baselines")
+    assert "polynomial_interface_frequency_error" in baselines.detail
+
+
+def test_shocksat_physical_patch_recovers_local_force():
+    delivery = read_delivery(SHOCKSAT)
+    patch = nearest_bset_patch(delivery, 49)
+    assert len({grid for grid, _component in patch}) == 49
+    report = check_delivery(delivery, 24, cutoff_hz=150.0, patch_grids=49)
+    assert report.passed
+    assert report.reduced_dof == 366
+    recovery = next(case for case in report.cases if case.name == "recovery")
+    boundary = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "boundary")
+    interior = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "interior")
+    assert boundary["force_frf_rms_error"] < 0.10
+    assert interior["force_frf_rms_error"] < 0.10
+    assert recovery.detail["force"].startswith("load transformation")
+    assert recovery.detail["bset_displacement"].startswith("expanded")
 
 
 def test_cli_reduce_writes_matrices_and_identities(tmp_path):
