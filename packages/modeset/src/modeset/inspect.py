@@ -1,4 +1,4 @@
-"""Inspect and probe a reduced Craig-Bampton model or a coupled pair."""
+"""Modal properties and modal contributions of a reduced Craig-Bampton model or a coupled pair."""
 
 from __future__ import annotations
 
@@ -331,7 +331,7 @@ def _modal_amplitudes(
         amplitudes[elastic] = participation[elastic] / (omega_n[elastic] ** 2)
         return amplitudes
     if freq_hz is None:
-        raise ValueError("a harmonic probe needs a frequency")
+        raise ValueError("a harmonic contribution needs a frequency")
     omega = 2.0 * np.pi * float(freq_hz)
     denom = (omega_n**2) * (1.0 + 1j * float(loss)) - omega**2
     rigid = np.abs(denom) <= 1.0e-18
@@ -565,7 +565,7 @@ def load_inspection_model(
         coupled = couple_deliveries(left, right, n_keep, bset_map)
         return "coupled", {"coupled": coupled, "model": f"{paths[0]} + {paths[1]}"}
     if len(paths) != 1:
-        raise ValueError("inspect and probe take one model, one delivery, or two deliveries")
+        raise ValueError("modal and contribution take one model, one delivery, or two deliveries")
     path = Path(paths[0])
     if path.is_dir():
         try:
@@ -579,7 +579,7 @@ def load_inspection_model(
             coupled = read_coupled_model(path, left_path=left_path, right_path=right_path)
             return "coupled", {"coupled": coupled, "model": str(path)}
         if kind in {"solve", "expand", "recover"}:
-            raise ValueError("inspect and probe need a reduced model, a coupled model, or a delivery")
+            raise ValueError("modal and contribution need a reduced model, a coupled model, or a delivery")
     if n_keep is None:
         raise ValueError("a delivery needs --modes, or pass a directory written by reduce or couple")
     delivery = read_delivery(path)
@@ -644,9 +644,9 @@ def write_inspection(report: dict, out_dir: str | Path) -> Path:
                     if isinstance(item, np.ndarray):
                         arrays[f"shape_{inner}"] = item
     payload = inspect_summary(report)
-    (directory / "inspect.json").write_text(json.dumps(payload, indent=2))
+    (directory / "modal.json").write_text(json.dumps(payload, indent=2))
     if arrays:
-        np.savez(directory / "inspect.npz", **arrays)
+        np.savez(directory / "modal.npz", **arrays)
     return directory
 
 
@@ -654,9 +654,9 @@ def write_probe(report: dict, out_dir: str | Path) -> Path:
     directory = Path(out_dir)
     directory.mkdir(parents=True, exist_ok=True)
     arrays = {key: value for key, value in report.items() if isinstance(value, np.ndarray)}
-    (directory / "probe.json").write_text(json.dumps(probe_summary(report), indent=2))
+    (directory / "contribution.json").write_text(json.dumps(probe_summary(report), indent=2))
     if arrays:
-        np.savez(directory / "probe.npz", **arrays)
+        np.savez(directory / "contribution.npz", **arrays)
     return directory
 
 

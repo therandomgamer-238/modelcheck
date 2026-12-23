@@ -69,10 +69,10 @@ uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton
 uv run modeset solve /tmp/plates_coupled --freq 400 --load-point tip --side right --out /tmp/plates_solve
 uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
 uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
-uv run modeset inspect data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --mode 1
-uv run modeset probe data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --freq 20 --load-point boundary
-uv run modeset inspect /tmp/plates_coupled --mode 1
-uv run modeset probe /tmp/plates_coupled --freq 400 --load-point tip --side right
+uv run modeset modal data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --mode 1
+uv run modeset contribution data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --freq 20 --load-point boundary
+uv run modeset modal /tmp/plates_coupled --mode 1
+uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --side right
 uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
 ```
 

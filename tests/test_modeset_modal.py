@@ -1,4 +1,4 @@
-"""Inspect and probe reduced Craig-Bampton models and coupled pairs."""
+"""Modal properties and modal contributions of reduced Craig-Bampton models and coupled pairs."""
 
 from __future__ import annotations
 
@@ -107,23 +107,23 @@ def test_inspect_and_probe_coupled_pair_recover_interface_force():
     assert np.allclose(probed["bset"], recovered["bset"])
 
 
-def test_cli_inspect_and_probe_reduced_and_coupled(tmp_path, capsys):
+def test_cli_modal_and_contribution_reduced_and_coupled(tmp_path, capsys):
     reduced = tmp_path / "reduced"
     coupled = tmp_path / "coupled"
-    inspect_out = tmp_path / "inspect"
-    probe_out = tmp_path / "probe"
+    modal_out = tmp_path / "modal"
+    contribution_out = tmp_path / "contribution"
     assert main(["reduce", str(OUTBOARD), "--modes", "6", "--out", str(reduced)]) == 0
     capsys.readouterr()
-    assert main(["inspect", str(reduced), "--mode", "1", "--out", str(inspect_out)]) == 0
-    inspect_text = capsys.readouterr().out
-    assert "frequency_hz" in inspect_text
-    assert "damping" in inspect_text
-    assert "mass_fraction_sum" in inspect_text
-    assert "force_norm=" in inspect_text
-    stored = json.loads((inspect_out / "inspect.json").read_text())
+    assert main(["modal", str(reduced), "--mode", "1", "--out", str(modal_out)]) == 0
+    modal_text = capsys.readouterr().out
+    assert "frequency_hz" in modal_text
+    assert "damping" in modal_text
+    assert "mass_fraction_sum" in modal_text
+    assert "force_norm=" in modal_text
+    stored = json.loads((modal_out / "modal.json").read_text())
     assert stored["physical_bset"] == 24
     assert stored["shape"]["force_norm"] > 0.0
-    arrays = np.load(inspect_out / "inspect.npz")
+    arrays = np.load(modal_out / "modal.npz")
     assert arrays["mode_shapes"].shape == (28, 28)
     assert arrays["shape_bset"].shape == (24,)
     assert arrays["shape_force"].shape[0] > 0
@@ -131,40 +131,40 @@ def test_cli_inspect_and_probe_reduced_and_coupled(tmp_path, capsys):
     assert (
         main(
             [
-                "probe",
+                "contribution",
                 str(reduced),
                 "--freq",
                 "20",
                 "--load-point",
                 "boundary",
                 "--out",
-                str(probe_out),
+                str(contribution_out),
             ]
         )
         == 0
     )
-    probe_text = capsys.readouterr().out
-    assert "reconstruction_error=" in probe_text
-    assert "force_norm=" in probe_text
-    probe_report = json.loads((probe_out / "probe.json").read_text())
-    assert probe_report["physical_bset"] == 24
-    assert probe_report["force_norm"] > 0.0
-    assert probe_report["reconstruction_error"] < 1.0e-10
-    probe_arrays = np.load(probe_out / "probe.npz")
-    assert probe_arrays["bset"].shape == (24,)
-    assert probe_arrays["force"].shape[0] > 0
+    contribution_text = capsys.readouterr().out
+    assert "reconstruction_error=" in contribution_text
+    assert "force_norm=" in contribution_text
+    contribution_report = json.loads((contribution_out / "contribution.json").read_text())
+    assert contribution_report["physical_bset"] == 24
+    assert contribution_report["force_norm"] > 0.0
+    assert contribution_report["reconstruction_error"] < 1.0e-10
+    contribution_arrays = np.load(contribution_out / "contribution.npz")
+    assert contribution_arrays["bset"].shape == (24,)
+    assert contribution_arrays["force"].shape[0] > 0
 
     assert main(["couple", str(PLATE1), str(PLATE2), "--modes", "13", "--out", str(coupled)]) == 0
     capsys.readouterr()
-    assert main(["inspect", str(coupled), "--mode", "2"]) == 0
-    coupled_inspect = capsys.readouterr().out
-    assert "physical_bset=34" in coupled_inspect
-    assert "left_force_norm=" in coupled_inspect
-    assert "right_force_norm=" in coupled_inspect
+    assert main(["modal", str(coupled), "--mode", "2"]) == 0
+    coupled_modal = capsys.readouterr().out
+    assert "physical_bset=34" in coupled_modal
+    assert "left_force_norm=" in coupled_modal
+    assert "right_force_norm=" in coupled_modal
     assert (
         main(
             [
-                "probe",
+                "contribution",
                 str(coupled),
                 "--freq",
                 "400",
@@ -176,20 +176,20 @@ def test_cli_inspect_and_probe_reduced_and_coupled(tmp_path, capsys):
         )
         == 0
     )
-    coupled_probe = capsys.readouterr().out
-    assert "left_force_norm=" in coupled_probe
-    assert "right_force_norm=" in coupled_probe
-    assert "physical_bset=34" in coupled_probe
+    coupled_contribution = capsys.readouterr().out
+    assert "left_force_norm=" in coupled_contribution
+    assert "right_force_norm=" in coupled_contribution
+    assert "physical_bset=34" in coupled_contribution
 
 
-def test_cli_inspect_delivery_and_pair_without_running_check(tmp_path, capsys):
-    assert main(["inspect", str(OUTBOARD), "--modes", "6", "--json"]) == 0
+def test_cli_modal_delivery_and_pair_without_running_check(tmp_path, capsys):
+    assert main(["modal", str(OUTBOARD), "--modes", "6", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["kind"] == "reduced"
     assert payload["physical_bset"] == 24
     assert "passed" not in payload
 
-    assert main(["inspect", str(PLATE1), str(PLATE2), "--modes", "13", "--json"]) == 0
+    assert main(["modal", str(PLATE1), str(PLATE2), "--modes", "13", "--json"]) == 0
     coupled = json.loads(capsys.readouterr().out)
     assert coupled["kind"] == "coupled"
     assert coupled["physical_bset"] == 34
@@ -197,6 +197,6 @@ def test_cli_inspect_delivery_and_pair_without_running_check(tmp_path, capsys):
     assert "passed" not in coupled
 
     checked = tmp_path / "checked"
-    assert main(["inspect", str(OUTBOARD), "--modes", "6", "--check", "--out", str(checked)]) == 0
+    assert main(["modal", str(OUTBOARD), "--modes", "6", "--check", "--out", str(checked)]) == 0
     captured = capsys.readouterr().out
     assert '"passed": true' in captured

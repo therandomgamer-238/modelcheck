@@ -200,35 +200,35 @@ def _build_parser() -> argparse.ArgumentParser:
     recover_cmd.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
     recover_cmd.set_defaults(handler=_cmd_recover)
 
-    inspect_cmd = sub.add_parser(
-        "inspect",
+    modal_cmd = sub.add_parser(
+        "modal",
         help="Print frequencies, damping, modal mass fractions, and optional mode shapes.",
     )
-    _add_model_arguments(inspect_cmd)
-    inspect_cmd.add_argument("--mode", type=int, default=None, help="Recover this mode shape on the physical B-set.")
-    inspect_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
-    inspect_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
-    inspect_cmd.add_argument("--out", type=Path, default=None, help="Write inspect.json and mode arrays.")
-    inspect_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
-    inspect_cmd.set_defaults(handler=_cmd_inspect)
+    _add_model_arguments(modal_cmd)
+    modal_cmd.add_argument("--mode", type=int, default=None, help="Recover this mode shape on the physical B-set.")
+    modal_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    modal_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
+    modal_cmd.add_argument("--out", type=Path, default=None, help="Write modal.json and mode arrays.")
+    modal_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
+    modal_cmd.set_defaults(handler=_cmd_modal)
 
-    probe_cmd = sub.add_parser(
-        "probe",
+    contribution_cmd = sub.add_parser(
+        "contribution",
         help="Solve one load case and print each mode's contribution to the recovered response.",
     )
-    _add_model_arguments(probe_cmd)
-    probe_cmd.add_argument("--freq", type=float, default=None, help="Harmonic frequency in Hz.")
-    probe_cmd.add_argument("--static", action="store_true", help="Probe the static response.")
-    probe_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
-    probe_cmd.add_argument("--load-point", default=None, help="Named load point on the delivery.")
-    probe_cmd.add_argument("--grid", type=int, default=None, help="Load-point grid.")
-    probe_cmd.add_argument("--component", type=int, default=None, help="Load-point component.")
-    probe_cmd.add_argument("--side", choices=("left", "right"), default=None, help="Coupled side that carries the load.")
-    probe_cmd.add_argument("--amplitude", type=float, default=1.0, help="Load amplitude.")
-    probe_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
-    probe_cmd.add_argument("--out", type=Path, default=None, help="Write probe.json and recovered arrays.")
-    probe_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
-    probe_cmd.set_defaults(handler=_cmd_probe)
+    _add_model_arguments(contribution_cmd)
+    contribution_cmd.add_argument("--freq", type=float, default=None, help="Harmonic frequency in Hz.")
+    contribution_cmd.add_argument("--static", action="store_true", help="Use the static response.")
+    contribution_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    contribution_cmd.add_argument("--load-point", default=None, help="Named load point on the delivery.")
+    contribution_cmd.add_argument("--grid", type=int, default=None, help="Load-point grid.")
+    contribution_cmd.add_argument("--component", type=int, default=None, help="Load-point component.")
+    contribution_cmd.add_argument("--side", choices=("left", "right"), default=None, help="Coupled side that carries the load.")
+    contribution_cmd.add_argument("--amplitude", type=float, default=1.0, help="Load amplitude.")
+    contribution_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
+    contribution_cmd.add_argument("--out", type=Path, default=None, help="Write contribution.json and recovered arrays.")
+    contribution_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
+    contribution_cmd.set_defaults(handler=_cmd_contribution)
 
     read_cmd = sub.add_parser("read", help="Print the delivery identities.")
     read_cmd.add_argument("delivery", type=Path)
@@ -553,7 +553,7 @@ def _optional_check(args: argparse.Namespace, kind: str, loaded: dict) -> int:
     return 0 if report.passed else 1
 
 
-def _cmd_inspect(args: argparse.Namespace) -> int:
+def _cmd_modal(args: argparse.Namespace) -> int:
     kind, loaded = _load_inspect_target(args)
     if kind == "coupled":
         report = inspect_coupled_model(
@@ -579,11 +579,11 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     return _optional_check(args, kind, loaded)
 
 
-def _cmd_probe(args: argparse.Namespace) -> int:
+def _cmd_contribution(args: argparse.Namespace) -> int:
     if args.static and args.freq is not None:
         raise ValueError("pass either --static or --freq")
     if not args.static and args.freq is None:
-        raise ValueError("probe needs --freq or --static")
+        raise ValueError("contribution needs --freq or --static")
     kind, loaded = _load_inspect_target(args)
     if kind == "coupled":
         coupled = loaded["coupled"]

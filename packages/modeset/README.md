@@ -17,8 +17,8 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results a
 - **solve.** Apply a load point on a reduced or coupled model and solve in the reduced coordinates.
 - **expand.** Expand the reduced solution to physical B-set displacement and each Craig-Bampton state.
 - **recover.** Recover physical B-set displacement with the output transformation and interface force with the load transformation. A coupled recover reports those quantities from each side.
-- **inspect.** Frequencies, mode shapes, structural damping, and modal mass fractions of a reduced model or a coupled pair. `--mode` recovers that shape on the physical B-set and through the load transformation.
-- **probe.** Solve one load case and report each mode's contribution to the recovered displacement and interface force.
+- **modal.** Frequencies, mode shapes, structural damping, and modal mass fractions of a reduced model or a coupled pair. `--mode` recovers that shape on the physical B-set and through the load transformation.
+- **contribution.** Solve one load case and report each mode's contribution to the recovered displacement and interface force.
 - **check.** Identities, modes with MAC, frequency response, broadband force, recovery, and rigid-interface plus polynomial baselines, each with a written pass or fail.
 - **check-couple.** Compare the reduced coupled model with the unreduced Craig-Bampton assembly: frequencies, physical B-set displacement, and interface force.
 
@@ -92,16 +92,16 @@ When the two deliveries already use the same B-set grid IDs, `couple` pairs them
 
 The full finite-element comparison stays in the proof scripts.
 
-## Inspect and probe
+## Modal properties and modal contribution
 
-Work on the reduced Craig-Bampton model. `inspect` and `probe` take a directory written by `reduce` or `couple`, or a delivery with `--modes`. Two delivery directories couple on the fly. Mode shapes and probe recoveries stay on the physical B-set: displacement from the output transformation, and interface force from the load transformation. `--check` stays off unless requested.
+Work on the reduced Craig-Bampton model. `modal` and `contribution` take a directory written by `reduce` or `couple`, or a delivery with `--modes`. Two delivery directories couple on the fly. Mode shapes and recovered contributions stay on the physical B-set: displacement from the output transformation, and interface force from the load transformation. `--check` stays off unless requested.
 
 ```bash
-uv run modeset inspect data/craig_bampton_deliveries/pyyeti_outboard --modes 6
-uv run modeset inspect /tmp/outboard_reduced --mode 1
-uv run modeset probe /tmp/outboard_reduced --freq 20 --load-point boundary
-uv run modeset inspect /tmp/plates_coupled --mode 1
-uv run modeset probe /tmp/plates_coupled --freq 400 --load-point tip --side right
+uv run modeset modal data/craig_bampton_deliveries/pyyeti_outboard --modes 6
+uv run modeset modal /tmp/outboard_reduced --mode 1
+uv run modeset contribution /tmp/outboard_reduced --freq 20 --load-point boundary
+uv run modeset modal /tmp/plates_coupled --mode 1
+uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --side right
 ```
 
 ## Library
