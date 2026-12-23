@@ -3,8 +3,11 @@
 This delivery is reduced from the public NASA ShockSat1 finite-element model:
 
 - Source: https://nescacademy.nasa.gov/workshops/ShockSat/ShockSat1
+- Program page: https://nescacademy.nasa.gov/workshops/ShockSat
 - Deck: `FEM/FEM_20211021` structural model, instrumentation cards omitted
 - Matrices: MYSTRAN 19 L-set stiffness and mass. MYSTRAN hung while writing `OUTPUT4`, so the Craig-Bampton matrices were formed from the solver scratch files.
+
+NASA released ShockSat1 as a public-domain shock-prediction testbed. The NESC Academy page states that the structure is unprotected by proprietary or secret restrictions and that the released materials are meant to advance shock prediction in the public domain. Cite NASA ShockSat1 and the NESC Academy source when this delivery is reused.
 
 The B-set is the bottom face of the bottom box: 286 grids within 0.15 inch of the minimum structural z, components 1 through 6, 1,716 degrees of freedom. The Q-set is 48 fixed-interface modes, SPOINTs 8000001 through 8000048. A-set order in the OP4 is B-set, then Q-set.
 

@@ -56,16 +56,19 @@ Nastran remains the usual way to create the Craig-Bampton delivery. This tool st
 2. The plate interface-load band gate is closed by selecting the interface-mode count from that gate.
 3. The ShockSat Craig-Bampton OP4 checks a public model with a 1,716 degree-of-freedom B-set. Local interface-force recovery on that B-set needs far more modes than the plate proofs.
 4. Package the reader, reducer, recovery, and checker separately from the vibration time-history tools.
-5. Publish with the method note, the suite results, and the delivery license notices.
+5. Published in this repository with the method note, the suite results, and the delivery license notices. `modeset` installs from `packages/modeset`. The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 
 ## Commands
 
 ```bash
 uv sync
+uv run modeset --help
+uv run python -m proofs.bset_recovery.run_proof
 uv run python -m proofs.bset_recovery.frequency_suite
 uv run python -m proofs.real_cb_delivery.run_delivery
 uv run python -m proofs.bset_recovery.couple
 uv run python -m proofs.high_bset_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.force_local
+uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50
 ```

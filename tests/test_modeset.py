@@ -97,6 +97,23 @@ def test_outboard_checker_recovers_force_and_passes():
     assert all("force_frf_rms_error" in item for item in recovery.detail["load_points"])
 
 
+def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
+    delivery = read_delivery(SHOCKSAT)
+    report = check_delivery(delivery, 24, cutoff_hz=150.0)
+    modes = next(case for case in report.cases if case.name == "modes")
+    assert modes.passed
+    assert modes.detail["compared_modes"] >= 8
+    assert modes.detail["max_frequency_error"] < 0.01
+    assert modes.detail["full_frequencies_hz"][0] > 50.0
+    recovery = next(case for case in report.cases if case.name == "recovery")
+    assert recovery.detail["force"].startswith("load transformation")
+    assert recovery.detail["bset_displacement"].startswith("expanded")
+    assert all("force_frf_rms_error" in item for item in recovery.detail["load_points"])
+    identities = next(case for case in report.cases if case.name == "identities")
+    assert identities.passed
+    assert identities.detail["bset_count"] == 1716
+
+
 def test_cli_reduce_writes_matrices_and_identities(tmp_path):
     out = tmp_path / "reduced"
     status = main(["reduce", str(OUTBOARD), "--modes", "6", "--out", str(out)])
@@ -106,4 +123,17 @@ def test_cli_reduce_writes_matrices_and_identities(tmp_path):
     delivery = read_delivery(OUTBOARD)
     reduced = reduce_bset(delivery, 6)
     write_reduced_delivery(delivery, reduced, tmp_path / "again")
-    assert (tmp_path / "again" / "identity.json").exists()
+    identity = (tmp_path / "again" / "identity.json").read_text()
+    assert "Physical B-set displacement" in identity
+    assert "load transformation" in identity
+
+
+def test_published_method_suite_and_license_notices_are_in_the_repo():
+    assert (ROOT / "packages" / "modeset" / "LICENSE").exists()
+    assert (ROOT / "packages" / "modeset" / "NOTICE.md").exists()
+    assert (ROOT / "papers" / "reducing_the_craig_bampton_bset.tex").exists()
+    assert (ROOT / "docs" / "modeset-suite-results.md").exists()
+    assert (ROOT / "docs" / "delivery-licenses.md").exists()
+    assert (ROOT / "data" / "craig_bampton_deliveries" / "pyyeti_outboard" / "LICENSE.pyyeti.txt").exists()
+    assert (ROOT / "data" / "craig_bampton_deliveries" / "shocksat" / "NOTICE.md").exists()
+    assert (ROOT / "data" / "craig_bampton_deliveries" / "plate_large_bset" / "NOTICE.md").exists()

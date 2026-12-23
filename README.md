@@ -1,10 +1,25 @@
-# vibekit
+# modelcheck
 
-`vibekit` is a small open-source toolbox for vibration time histories. It checks a CSV before the reduction is trusted, computes a Welch ASD and RMS, and compares that ASD to a breakpoint spec. The same path runs on one file or a whole folder.
+This repository holds two structural-dynamics tools.
 
-This is the first slice of a structural-dynamics toolkit: repeated preliminary analysis that engineers otherwise recode for every test or lab script.
+- **vibekit.** Vibration time-history preflight, Welch ASD and RMS, and a breakpoint-spec compare.
+- **modeset.** Craig-Bampton B-set reduction that still recovers physical interface displacement and force.
 
-## What it does
+Python 3.12+ is required.
+
+## Setup
+
+```bash
+uv sync
+uv run vibekit --help
+uv run modeset --help
+```
+
+`modeset` is a separate package in `packages/modeset`. Install that package from this tree with `uv pip install ./packages/modeset`. See `packages/modeset/README.md`.
+
+## vibekit
+
+`vibekit` checks a CSV before the spectrum is trusted, computes a Welch ASD and RMS, and compares that ASD to a breakpoint spec. The same path runs on one file or a whole folder.
 
 - **Preflight.** Sample rate, Nyquist, NaNs, time gaps, DC offset, clipping, stuck samples, and crest factor.
 - **PSD / ASD.** Hann-window Welch density, frequency resolution, and band RMS from the spectrum.
@@ -12,17 +27,6 @@ This is the first slice of a structural-dynamics toolkit: repeated preliminary a
 - **Batch.** One summary table for every CSV in a folder, including preflight notes.
 
 CSV histories need either a `time_s` column or `--fs`. Spec files are two columns: `frequency_hz,asd`.
-
-## Setup
-
-```bash
-uv sync
-uv run vibekit --help
-```
-
-Python 3.12+ is required.
-
-## Example
 
 Regenerate the sample runs, then check, reduce, and compare:
 
@@ -37,8 +41,6 @@ uv run vibekit batch examples/runs --spec examples/random_spec.csv --unit g --to
 
 `compare` and `batch` exit with status 1 when a channel exceeds the spec or fails preflight. Pass `--full-scale` only when it matches that record's DAQ range. Random-vibe ASD bins scatter around the true density, so a screening compare usually needs a tolerance or an averaging choice that matches the lab procedure.
 
-## Library
-
 ```python
 from vibekit import compare_to_spec, load_history, load_spec, run_preflight, welch_asd
 
@@ -48,38 +50,26 @@ spectrum = welch_asd(history.channels["accel_g"], history.sample_rate_hz, unit="
 comparison = compare_to_spec(spectrum, load_spec("spec.csv"))
 ```
 
-## Tests
-
-```bash
-uv sync --all-packages
-uv run pytest
-```
-
-## Limits of this slice
+Limits of this slice:
 
 - CSV only. No UFF, UNV, or DAQ binary readers yet.
 - ASD and RMS only. No FRF, coherence, SRS, or fatigue.
 - Spec compare is a screening check, not a substitute for a qualified test procedure.
 
-## B-set reduction package
+## modeset
 
-`modeset` is a separate package from the vibration time-history tools. It reads a Craig-Bampton delivery, reduces the physical B-set, and recovers physical interface displacement and force through the output and load transformations.
+`modeset` reads a Craig-Bampton delivery, reduces the physical B-set with characteristic constraint modes, and recovers physical interface displacement and force through the output and load transformations.
 
 ```bash
-uv sync --all-packages
-uv run --package modeset modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
-uv run --package modeset modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
+uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --out /tmp/outboard_reduced
+uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
 ```
 
-See `packages/modeset/README.md`.
-
-## B-set reduction note
-
-`papers/reducing_the_craig_bampton_bset.tex` explains the boundary-set reduction and the recovery of physical interface displacement and force for coupled loads work. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`.
+The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 
 ## B-set recovery proof
 
-`proofs/bset_recovery` runs a separate model-reduction check. It reduces a Craig-Bampton interface and recovers the physical B-set displacement and interface force. See `proofs/bset_recovery/README.md`.
+`proofs/bset_recovery` reduces a Craig-Bampton interface and recovers the physical B-set displacement and interface force. See `proofs/bset_recovery/README.md`.
 
 The frequency-band and broadband check is `uv run python -m proofs.bset_recovery.frequency_suite`. It keeps the smallest interface-mode count that passes the band gate.
 
@@ -108,8 +98,14 @@ uv run python -m proofs.shocksat_delivery.run_delivery
 uv run python -m proofs.shocksat_delivery.force_local
 ```
 
-The publishing outline and validation suite are in `docs/mode-set-tool-plan.md`.
+The publishing outline and validation suite are in `docs/mode-set-tool-plan.md`. ShockSat delivery status is in `docs/shocksat-delivery-status.md`.
+
+## Tests
+
+```bash
+uv run pytest
+```
 
 ## License
 
-MIT
+The software in this repository is MIT-licensed. See `LICENSE`. The pyYeti and ShockSat deliveries keep their own notices in `docs/delivery-licenses.md`.
