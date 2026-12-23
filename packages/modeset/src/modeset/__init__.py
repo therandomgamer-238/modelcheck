@@ -2,13 +2,17 @@
 
 from modeset.check import CheckReport, check_delivery
 from modeset.couple import (
+    BsetPair,
     CoupledCraigBampton,
     CoupledReducedModel,
     assemble_craig_bampton,
+    bset_compatibility_error,
     check_coupled_deliveries,
     couple_deliveries,
     expand_coupled_bset,
     expand_coupled_sides,
+    load_bset_map,
+    match_bset,
     project_coupled_load,
     recover_coupled_force,
     recover_coupled_sides,
@@ -40,6 +44,7 @@ from modeset.solve import (
 )
 
 __all__ = [
+    "BsetPair",
     "CheckReport",
     "CoupledCraigBampton",
     "CoupledReducedModel",
@@ -47,9 +52,12 @@ __all__ = [
     "LoadPoint",
     "ReducedModel",
     "assemble_craig_bampton",
+    "bset_compatibility_error",
     "check_coupled_deliveries",
     "check_delivery",
     "couple_deliveries",
+    "load_bset_map",
+    "match_bset",
     "expand_coupled_bset",
     "expand_coupled_sides",
     "expand_solution",

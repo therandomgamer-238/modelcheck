@@ -11,7 +11,7 @@ The plate proof showed that characteristic constraint modes can replace a large 
 3. Reduce the physical B-set with characteristic constraint modes.
 4. Solve in the smaller coordinate set.
 5. Expand back to the physical B-set and recover displacement with the output transformation and force with the load transformation.
-6. Couple two deliveries by matching the physical B-set, then reduce both sides on one shared interface basis.
+6. Couple two deliveries by matching the physical B-set, or by a B-set map when the grid IDs differ, then reduce both sides below the full interface set on one shared basis.
 7. After coupling, solve the coupled reduced model, expand the shared interface, and recover physical B-set displacement and interface force from each side.
 
 A load point is a grid and component where a force may be applied, including an omitted interior degree of freedom. The force is projected onto the reduced coordinates. The solve set does not grow just because the force is not on the B-set.
@@ -48,7 +48,7 @@ The interface-mode count is the smallest count that passes the band gate. On the
 - `reduce`: characteristic constraint modes and the reduced mass and stiffness.
 - `recover`: expand the B-set, apply output and load transformations, and project load-point forces.
 - `check`: the suite above, with a written pass or fail for each case.
-- `couple`: match two deliveries on the physical B-set, assemble, and reduce both sides on one shared interface basis.
+- `couple`: match two deliveries on the physical B-set, or on a B-set map, assemble, and reduce both sides below the full interface set on one shared basis.
 - Command line: reduce one delivery, couple two deliveries, then solve, expand, and recover. `--check` on `reduce` and `couple` runs the Craig-Bampton versus reduced Craig-Bampton gate only when requested.
 
 Nastran remains the usual way to create the Craig-Bampton delivery. This tool starts from that delivery.

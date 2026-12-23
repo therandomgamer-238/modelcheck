@@ -160,8 +160,9 @@ def read_coupled_model(
     if mass is None or stiffness is None or basis is None:
         raise ValueError(f"{op4_path} is missing mxx, kxx, or phib")
     n_keep = int(identity.get("interface_modes", basis.shape[1]))
-    physical = assemble_craig_bampton(left, right)
-    rebuilt = couple_deliveries(left, right, n_keep)
+    bset_map = identity.get("bset_pairs")
+    physical = assemble_craig_bampton(left, right, bset_map)
+    rebuilt = couple_deliveries(left, right, n_keep, bset_map)
     if rebuilt.ndof != mass.shape[0]:
         raise ValueError("coupled matrices do not match the named deliveries and interface-mode count")
     return CoupledReducedModel(

@@ -13,7 +13,7 @@ The method note is `papers/reducing_the_craig_bampton_bset.tex`. Suite results a
 - **delivery.** Read OP4 mass and stiffness, ASM grids, PCH recovery maps, and identity tables.
 - **reduce.** Characteristic constraint modes and the reduced mass and stiffness.
 - **recover.** Expand the B-set, apply output and load transformations, and project load-point forces.
-- **couple.** Match two deliveries on grid and component, assemble the physical Craig-Bampton model, and reduce both B-sets on one shared interface basis.
+- **couple.** Match two deliveries on grid and component, or on a B-set map when the grid IDs differ, assemble the physical Craig-Bampton model, and reduce both B-sets below the full interface set on one shared basis.
 - **solve.** Apply a load point on a reduced or coupled model and solve in the reduced coordinates.
 - **expand.** Expand the reduced solution to physical B-set displacement and each Craig-Bampton state.
 - **recover.** Recover physical B-set displacement with the output transformation and interface force with the load transformation. A coupled recover reports those quantities from each side.
@@ -71,7 +71,7 @@ uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 
 
 ## Couple two deliveries
 
-Craig-Bampton models are meant to be joined. `couple` matches the physical B-set by grid and component, sets those displacements equal, computes characteristic constraint modes from the assembled interface, and keeps the same interface-mode amplitudes on both sides. Physical B-set displacement is recovered by expanding that shared basis. Interface force on each side is recovered with that delivery's load transformation.
+Craig-Bampton models are meant to be joined. `couple` matches the physical B-set by grid and component, sets those displacements equal, computes characteristic constraint modes from the assembled interface, and keeps fewer interface modes than the delivered B-set. Both sides share those interface-mode amplitudes. Physical B-set displacement is recovered by expanding that shared basis. Interface force on each side is recovered with that delivery's load transformation. Displacement on each side is recovered with that delivery's output transformation.
 
 ```bash
 uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13 --out /tmp/plates_coupled
@@ -80,7 +80,13 @@ uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
 uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
 ```
 
-The two deliveries must name the same B-set grid and component pairs. Pass `--check` on `couple` to compare the reduced coupled model with the unreduced Craig-Bampton assembly after the coupled model is written. Later `solve`, `expand`, and `recover` runs use the written reduced model and do not rerun that gate. `check-couple` remains available as a standalone gate and exits with status 1 when a required case fails.
+When the two deliveries already use the same B-set grid IDs, `couple` pairs them directly. Real Nastran pairs often number the two sides of an interface differently. Pass `--bset-map` with a JSON or CSV map of left and right grids. The map must pair every B-set degree of freedom, and the coupled solve keeps the mapped physical displacements equal.
+
+```json
+{"grids": {"3": 10003, "11": 10011, "19": 10019, "27": 10027}}
+```
+
+`--modes` must be smaller than the physical B-set. Pass `--check` on `couple` to compare the reduced coupled model with the unreduced Craig-Bampton assembly after the coupled model is written. Later `solve`, `expand`, and `recover` runs use the written reduced model and do not rerun that gate. `check-couple` remains available as a standalone gate and exits with status 1 when a required case fails.
 
 The full finite-element comparison stays in the proof scripts.
 
