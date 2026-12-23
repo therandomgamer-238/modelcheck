@@ -48,10 +48,10 @@ uv run modeset reduce data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --
 
 The output directory holds the reduced OP4 matrices, the B-set expansion, the reduced output and load transformations, and the identity tables.
 
-Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`.
+Keep selected B-set grids physical with `--keep-grid`. Repeat the flag as needed. A grid can be named as `GRID` or `GRID.COMP`. Keep a local patch around the load with `--patch-grids`. The ShockSat delivery defaults to an 81-grid patch. Pass `--patch-grids 0` to reduce the whole B-set.
 
 ```bash
-uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --patch-grids 49 --out /tmp/shocksat_reduced
+uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --out /tmp/shocksat_reduced
 ```
 
 ## Check one delivery
@@ -59,7 +59,7 @@ uv run modeset reduce data/craig_bampton_deliveries/shocksat --modes 24 --patch-
 ```bash
 uv run modeset check data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --cutoff 50 --out /tmp/outboard_check.json
 uv run modeset check data/craig_bampton_deliveries/plate_large_bset --modes 17 --out /tmp/plate_check.json
-uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --patch-grids 49 --out /tmp/shocksat_check.json
+uv run modeset check data/craig_bampton_deliveries/shocksat --modes 24 --cutoff 150 --out /tmp/shocksat_check.json
 ```
 
 `check` exits with status 1 when a required case fails.

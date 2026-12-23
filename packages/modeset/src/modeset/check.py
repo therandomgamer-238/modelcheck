@@ -432,7 +432,9 @@ def check_delivery(
 ) -> CheckReport:
     """Run the validation suite against the unreduced Craig-Bampton model."""
     kept = list(keep_physical or [])
-    if patch_grids is not None:
+    if patch_grids is None:
+        patch_grids = delivery.default_patch_grids
+    if patch_grids:
         kept.extend(nearest_bset_patch(delivery, patch_grids, origin_grid=patch_origin))
     reduced = reduce_bset(delivery, n_keep, keep_physical=kept or None)
     cutoff, default_freq = _default_band(delivery, cutoff_hz)

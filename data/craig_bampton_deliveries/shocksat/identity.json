@@ -3,6 +3,7 @@
   "source_url": "https://nescacademy.nasa.gov/workshops/ShockSat/ShockSat1",
   "a_set_order": "B-set, then Q-set",
   "units": "inch, consistent with the ShockSat deck",
+  "default_patch_grids": 81,
   "bset_grids": [
     1000642,
     1000866,

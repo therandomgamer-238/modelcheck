@@ -43,7 +43,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--patch-grids",
         type=int,
         default=None,
-        help="Keep this many nearest B-set grids physical around the load.",
+        help="Keep this many nearest B-set grids physical around the load. Uses the delivery default when omitted. Pass 0 to disable.",
     )
     reduce_cmd.add_argument(
         "--patch-origin",
@@ -69,7 +69,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--patch-grids",
         type=int,
         default=None,
-        help="Keep this many nearest B-set grids physical around the load.",
+        help="Keep this many nearest B-set grids physical around the load. Uses the delivery default when omitted. Pass 0 to disable.",
     )
     check_cmd.add_argument(
         "--patch-origin",
@@ -101,8 +101,11 @@ def _parse_keep_grid(values: list[str], delivery) -> list[tuple[int, int]]:
 
 def _keep_physical(args: argparse.Namespace, delivery) -> list[tuple[int, int]]:
     kept = _parse_keep_grid(args.keep_grid, delivery)
-    if args.patch_grids is not None:
-        kept.extend(nearest_bset_patch(delivery, args.patch_grids, origin_grid=args.patch_origin))
+    patch_grids = args.patch_grids
+    if patch_grids is None:
+        patch_grids = delivery.default_patch_grids
+    if patch_grids:
+        kept.extend(nearest_bset_patch(delivery, patch_grids, origin_grid=args.patch_origin))
     return kept
 
 
@@ -134,7 +137,9 @@ def _cmd_check(args: argparse.Namespace) -> int:
         args.modes,
         cutoff_hz=args.cutoff,
         loss=args.loss,
-        keep_physical=_keep_physical(args, delivery) or None,
+        keep_physical=_parse_keep_grid(args.keep_grid, delivery) or None,
+        patch_grids=args.patch_grids,
+        patch_origin=args.patch_origin,
     )
     payload = report.to_dict()
     text = json.dumps(payload, indent=2)

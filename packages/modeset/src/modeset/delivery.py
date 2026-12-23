@@ -42,6 +42,7 @@ class Delivery:
     force_ltm_a: np.ndarray | None = None
     force_ltm_d: np.ndarray | None = None
     source: str = ""
+    default_patch_grids: int | None = None
 
     @property
     def n_bset(self) -> int:
@@ -243,6 +244,7 @@ def read_delivery(path: str | Path) -> Delivery:
 
     load_points = _load_points_from_identity(list(identity.get("load_points") or []), recovery, bset)
     source = str(identity.get("source") or op4_path.name)
+    default_patch = identity.get("default_patch_grids")
     return Delivery(
         path=directory,
         mass=mass,
@@ -260,4 +262,5 @@ def read_delivery(path: str | Path) -> Delivery:
         force_ltm_a=_matrix(store, "ltm_a"),
         force_ltm_d=_matrix(store, "ltm_d"),
         source=source,
+        default_patch_grids=None if default_patch is None else int(default_patch),
     )

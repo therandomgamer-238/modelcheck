@@ -152,11 +152,12 @@ def test_shocksat_checker_compares_elastic_modes_and_recovers_force_path():
 
 def test_shocksat_physical_patch_recovers_local_force():
     delivery = read_delivery(SHOCKSAT)
-    patch = nearest_bset_patch(delivery, 49)
-    assert len({grid for grid, _component in patch}) == 49
-    report = check_delivery(delivery, 24, cutoff_hz=150.0, patch_grids=49)
+    assert delivery.default_patch_grids == 81
+    patch = nearest_bset_patch(delivery, 81)
+    assert len({grid for grid, _component in patch}) == 81
+    report = check_delivery(delivery, 24, cutoff_hz=150.0)
     assert report.passed
-    assert report.reduced_dof == 366
+    assert report.reduced_dof == 558
     recovery = next(case for case in report.cases if case.name == "recovery")
     boundary = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "boundary")
     interior = next(item for item in recovery.detail["load_points"] if item["load_point"]["name"] == "interior")
