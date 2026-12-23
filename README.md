@@ -77,7 +77,7 @@ uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_b
 uv run modeset ui
 ```
 
-`modeset ui` serves the same reduce, couple, solve, expand, recover, modal, and contribution steps at `http://127.0.0.1:8765`.
+`modeset ui` opens a local interface at `http://127.0.0.1:8765`. Choose one model or two components, then use Modes or Response. Recovered results include interface displacement and force.
 
 The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 

@@ -110,7 +110,7 @@ uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --si
 uv run modeset ui
 ```
 
-Open `http://127.0.0.1:8765`. The page runs reduce, couple, solve, expand, recover, `modal`, and `contribution`. Recovered results stay on the physical B-set, including interface force from the load transformation. The checker stays optional.
+Open `http://127.0.0.1:8765`. Choose one model or two components, set the interface-mode count, then use Modes or Response. Recovered results stay on the physical B-set, including interface force. The full-model check stays optional.
 
 ## Library
 

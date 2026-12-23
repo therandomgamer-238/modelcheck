@@ -62,10 +62,13 @@ def test_ui_serves_page_and_runs_reduced_and_coupled_workflow(tmp_path):
     try:
         page = _get(base + "/")
         assert "modeset" in page
-        for command in ("reduce", "couple", "solve", "expand", "recover", "modal", "contribution"):
-            assert command in page
+        for label in ("Modes", "Response", "Interface modes", "Damping", "Component A", "Component C"):
+            assert label in page
         assert "inspect" not in page
         assert "probe" not in page
+        assert ">reduce<" not in page
+        assert "Left" not in page
+        assert "Loss" not in page
 
         deliveries = _get(base + "/api/deliveries")
         names = {item["name"] for item in deliveries["deliveries"]}
