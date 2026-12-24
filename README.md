@@ -69,8 +69,15 @@ uv run modeset couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton
 uv run modeset solve /tmp/plates_coupled --freq 400 --load-point tip --side right --out /tmp/plates_solve
 uv run modeset expand /tmp/plates_solve --out /tmp/plates_expand
 uv run modeset recover /tmp/plates_expand --out /tmp/plates_recover
+uv run modeset modal data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --mode 1
+uv run modeset contribution data/craig_bampton_deliveries/pyyeti_outboard --modes 6 --freq 20 --load-point boundary
+uv run modeset modal /tmp/plates_coupled --mode 1
+uv run modeset contribution /tmp/plates_coupled --freq 400 --load-point tip --side right
 uv run modeset check-couple data/craig_bampton_deliveries/plate1_cb data/craig_bampton_deliveries/plate2_cb --modes 13
+uv run modeset ui
 ```
+
+`modeset ui` opens a local interface at `http://127.0.0.1:8765`. Choose one model or two components, then use Modes or Response. Recovered results include interface displacement and force.
 
 The method note is `papers/reducing_the_craig_bampton_bset.tex`. The compiled note is `papers/reducing_the_craig_bampton_bset.pdf`. Suite results are in `docs/modeset-suite-results.md`. Delivery license notices are in `docs/delivery-licenses.md`.
 

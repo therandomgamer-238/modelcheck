@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>modeset</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <h1>modeset</h1>
+    <div id="session" class="session">No model loaded</div>
+  </header>
+
+  <main>
+    <aside class="setup">
+      <h2>Model</h2>
+      <div class="choice" role="radiogroup" aria-label="Model type">
+        <label class="check"><input type="radio" name="model-type" id="type-single" value="single" checked> One model</label>
+        <label class="check"><input type="radio" name="model-type" id="type-pair" value="pair"> Two components</label>
+      </div>
+
+      <div id="single-fields" class="fields">
+        <label>Model
+          <select id="reduce-delivery"></select>
+        </label>
+      </div>
+
+      <div id="pair-fields" class="fields" hidden>
+        <label>Component A
+          <select id="couple-left"></select>
+        </label>
+        <label>Component C
+          <select id="couple-right"></select>
+        </label>
+      </div>
+
+      <div class="fields">
+        <label>Interface modes
+          <input id="reduce-modes" type="number" value="6" min="1">
+        </label>
+      </div>
+
+      <details class="advanced">
+        <summary>More options</summary>
+        <div class="fields">
+          <label>Model path
+            <input id="reduce-path" placeholder="optional path">
+          </label>
+          <label>Component A path
+            <input id="couple-left-path" placeholder="optional path">
+          </label>
+          <label>Component C path
+            <input id="couple-right-path" placeholder="optional path">
+          </label>
+          <label>Interface map
+            <input id="couple-map" placeholder="optional map file">
+          </label>
+          <label>Keep grids
+            <input id="reduce-keep" placeholder="grid or grid.component">
+          </label>
+          <label>Nearby grids
+            <input id="reduce-patch" type="number" placeholder="model default">
+          </label>
+          <label>Load correction
+            <input id="reduce-residual" placeholder="boundary, interior, both, or none">
+          </label>
+          <label class="check"><input id="reduce-check" type="checkbox"> Check against the full model</label>
+          <label>Check cutoff, Hz
+            <input id="reduce-cutoff" type="number" placeholder="optional">
+          </label>
+        </div>
+      </details>
+
+      <details class="help">
+        <summary>What these settings mean</summary>
+        <p>Interface modes are the reduced motions kept at the connection. Fewer modes make a smaller model. Recovered results still report physical interface displacement and force.</p>
+        <p>Damping is the structural damping factor used for harmonic response. A value of 0.02 is 2%.</p>
+        <p>Two components are joined at their shared interface. Use Component A and Component C, and a map file if the two models number that interface differently.</p>
+      </details>
+    </aside>
+
+    <section class="workspace">
+      <nav id="tabs" aria-label="Views">
+        <button data-tab="modes" class="active">Modes</button>
+        <button data-tab="response">Response</button>
+      </nav>
+
+      <section id="panel-modes" class="panel active">
+        <div class="fields inline">
+          <label>Damping
+            <input id="modal-loss" type="number" value="0.02" step="0.01">
+          </label>
+          <label>Mode shape
+            <input id="modal-mode" type="number" value="1" min="1">
+          </label>
+          <label class="check"><input id="modal-check" type="checkbox"> Check against the full model</label>
+        </div>
+        <button id="run-modal" class="primary">Show modes</button>
+      </section>
+
+      <section id="panel-response" class="panel">
+        <div class="fields inline">
+          <label>Load point
+            <select id="contrib-load"></select>
+          </label>
+          <label id="side-field" hidden>Loaded component
+            <select id="contrib-side">
+              <option value="">Auto</option>
+              <option value="left">Component A</option>
+              <option value="right">Component C</option>
+            </select>
+          </label>
+          <label>Frequency, Hz
+            <input id="contrib-freq" type="number" value="20">
+          </label>
+          <label>Damping
+            <input id="contrib-loss" type="number" value="0.02" step="0.01">
+          </label>
+          <label>Amplitude
+            <input id="solve-amp" type="number" value="1" step="0.1">
+          </label>
+          <label class="check"><input id="contrib-static" type="checkbox"> Static</label>
+          <label class="check"><input id="contrib-check" type="checkbox"> Check against the full model</label>
+        </div>
+        <button id="run-contribution" class="primary">Compute response</button>
+      </section>
+
+      <section class="results">
+        <div class="results-head">
+          <h2>Results</h2>
+          <span id="status">Ready</span>
+        </div>
+        <div id="error" class="error" hidden></div>
+        <div id="empty" class="empty">Load a model, then show modes or compute a response.</div>
+        <div id="summary"></div>
+        <figure id="chart-figure" hidden>
+          <figcaption id="chart-title"></figcaption>
+          <div class="chart-frame">
+            <span id="chart-y" class="axis-y"></span>
+            <canvas id="chart" width="900" height="220"></canvas>
+          </div>
+          <div id="chart-x" class="axis-x"></div>
+        </figure>
+        <div id="tables"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

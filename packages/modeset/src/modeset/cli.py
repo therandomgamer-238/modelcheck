@@ -8,8 +8,27 @@ import sys
 from pathlib import Path
 
 from modeset.check import check_delivery
-from modeset.couple import check_coupled_deliveries, couple_deliveries, load_bset_map, write_coupled_delivery
+from modeset.couple import (
+    bset_pairs_from_index_map,
+    check_coupled_deliveries,
+    couple_deliveries,
+    load_bset_map,
+    write_coupled_delivery,
+)
 from modeset.delivery import read_delivery
+from modeset.inspect import (
+    format_inspect_table,
+    format_probe_table,
+    inspect_coupled_model,
+    inspect_reduced_model,
+    inspect_summary,
+    load_inspection_model,
+    probe_coupled_model,
+    probe_reduced_model,
+    probe_summary,
+    write_inspection,
+    write_probe,
+)
 from modeset.reduce import load_residual_interface_basis, nearest_bset_patch, reduce_bset, write_reduced_delivery
 from modeset.solve import (
     expand_solution,
@@ -181,10 +200,65 @@ def _build_parser() -> argparse.ArgumentParser:
     recover_cmd.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
     recover_cmd.set_defaults(handler=_cmd_recover)
 
+    modal_cmd = sub.add_parser(
+        "modal",
+        help="Print frequencies, damping, modal mass fractions, and optional mode shapes.",
+    )
+    _add_model_arguments(modal_cmd)
+    modal_cmd.add_argument("--mode", type=int, default=None, help="Recover this mode shape on the physical B-set.")
+    modal_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    modal_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
+    modal_cmd.add_argument("--out", type=Path, default=None, help="Write modal.json and mode arrays.")
+    modal_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
+    modal_cmd.set_defaults(handler=_cmd_modal)
+
+    contribution_cmd = sub.add_parser(
+        "contribution",
+        help="Solve one load case and print each mode's contribution to the recovered response.",
+    )
+    _add_model_arguments(contribution_cmd)
+    contribution_cmd.add_argument("--freq", type=float, default=None, help="Harmonic frequency in Hz.")
+    contribution_cmd.add_argument("--static", action="store_true", help="Use the static response.")
+    contribution_cmd.add_argument("--loss", type=float, default=0.02, help="Structural damping loss factor.")
+    contribution_cmd.add_argument("--load-point", default=None, help="Named load point on the delivery.")
+    contribution_cmd.add_argument("--grid", type=int, default=None, help="Load-point grid.")
+    contribution_cmd.add_argument("--component", type=int, default=None, help="Load-point component.")
+    contribution_cmd.add_argument("--side", choices=("left", "right"), default=None, help="Coupled side that carries the load.")
+    contribution_cmd.add_argument("--amplitude", type=float, default=1.0, help="Load amplitude.")
+    contribution_cmd.add_argument("--json", action="store_true", help="Print the JSON summary.")
+    contribution_cmd.add_argument("--out", type=Path, default=None, help="Write contribution.json and recovered arrays.")
+    contribution_cmd.add_argument("--check", action="store_true", help="Also run the optional Craig-Bampton checker.")
+    contribution_cmd.set_defaults(handler=_cmd_contribution)
+
     read_cmd = sub.add_parser("read", help="Print the delivery identities.")
     read_cmd.add_argument("delivery", type=Path)
     read_cmd.set_defaults(handler=_cmd_read)
+
+    ui_cmd = sub.add_parser("ui", help="Open the interactive interface in a browser.")
+    ui_cmd.add_argument("--host", default="127.0.0.1", help="Interface bind address.")
+    ui_cmd.add_argument("--port", type=int, default=8765, help="Interface port.")
+    ui_cmd.add_argument("--workdir", type=Path, default=None, help="Directory for written models and results.")
+    ui_cmd.set_defaults(handler=_cmd_ui)
     return parser
+
+
+def _add_model_arguments(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "models",
+        nargs="+",
+        type=Path,
+        help="Reduced or coupled directory, one delivery, or two deliveries.",
+    )
+    command.add_argument("--modes", type=int, default=None, help="Interface modes when reducing or coupling a delivery.")
+    command.add_argument("--delivery", type=Path, default=None, help="Original delivery for a reduced model.")
+    command.add_argument("--left", type=Path, default=None, help="Left delivery for a coupled model.")
+    command.add_argument("--right", type=Path, default=None, help="Right delivery for a coupled model.")
+    command.add_argument(
+        "--bset-map",
+        type=Path,
+        default=None,
+        help="JSON or CSV map pairing left and right B-set grids when coupling two deliveries.",
+    )
 
 
 def _parse_keep_grid(values: list[str], delivery) -> list[tuple[int, int]]:
@@ -433,6 +507,135 @@ def _cmd_recover(args: argparse.Namespace) -> int:
     write_recovered(recovered, args.out)
     print(json.dumps(recover_summary(recovered) | {"out": str(args.out)}, indent=2))
     return 0
+
+
+def _load_inspect_target(args: argparse.Namespace) -> tuple[str, dict]:
+    bset_map = None if args.bset_map is None else load_bset_map(args.bset_map)
+    return load_inspection_model(
+        list(args.models),
+        n_keep=args.modes,
+        bset_map=bset_map,
+        delivery_path=args.delivery,
+        left_path=args.left,
+        right_path=args.right,
+    )
+
+
+def _optional_check(args: argparse.Namespace, kind: str, loaded: dict) -> int:
+    if not args.check:
+        return 0
+    if kind == "coupled":
+        coupled = loaded["coupled"]
+        pairs = [
+            pair.as_dict()
+            for pair in bset_pairs_from_index_map(
+                coupled.physical.left,
+                coupled.physical.right,
+                coupled.physical.bset_map,
+            )
+        ]
+        report = check_coupled_deliveries(
+            coupled.physical.left,
+            coupled.physical.right,
+            coupled.n_interface_kept,
+            pairs,
+        )
+        print(json.dumps({"passed": report["passed"], "reduced_dof": report["reduced_dof"]}, indent=2))
+        return 0 if report["passed"] else 1
+    delivery = loaded["delivery"]
+    reduced = loaded["reduced"]
+    keep_physical = [
+        (int(delivery.bset[int(index)]["grid"]), int(delivery.bset[int(index)]["component"]))
+        for index in reduced.kept_physical_indices
+    ]
+    report = check_delivery(
+        delivery,
+        reduced.n_interface_kept,
+        loss=args.loss,
+        keep_physical=keep_physical or None,
+        patch_grids=0,
+    )
+    print(json.dumps({"passed": report.passed, "reduced_dof": report.reduced_dof}, indent=2))
+    return 0 if report.passed else 1
+
+
+def _cmd_modal(args: argparse.Namespace) -> int:
+    kind, loaded = _load_inspect_target(args)
+    if kind == "coupled":
+        report = inspect_coupled_model(
+            loaded["coupled"],
+            loss=args.loss,
+            mode=args.mode,
+            model=loaded["model"],
+        )
+    else:
+        report = inspect_reduced_model(
+            loaded["delivery"],
+            loaded["reduced"],
+            loss=args.loss,
+            mode=args.mode,
+            model=loaded["model"],
+        )
+    if args.out is not None:
+        write_inspection(report, args.out)
+    if args.json:
+        print(json.dumps(inspect_summary(report), indent=2))
+    else:
+        print(format_inspect_table(report))
+    return _optional_check(args, kind, loaded)
+
+
+def _cmd_contribution(args: argparse.Namespace) -> int:
+    if args.static and args.freq is not None:
+        raise ValueError("pass either --static or --freq")
+    if not args.static and args.freq is None:
+        raise ValueError("contribution needs --freq or --static")
+    kind, loaded = _load_inspect_target(args)
+    if kind == "coupled":
+        coupled = loaded["coupled"]
+        side, point = resolve_coupled_load(
+            coupled,
+            name=args.load_point,
+            grid=args.grid,
+            component=args.component,
+            side=args.side,
+        )
+        report = probe_coupled_model(
+            coupled,
+            point,
+            side=side,
+            freq_hz=args.freq,
+            loss=args.loss,
+            static=args.static,
+            amplitude=args.amplitude,
+            model=loaded["model"],
+        )
+    else:
+        delivery = loaded["delivery"]
+        point = find_load_point(delivery, args.load_point, args.grid, args.component)
+        report = probe_reduced_model(
+            delivery,
+            loaded["reduced"],
+            point,
+            freq_hz=args.freq,
+            loss=args.loss,
+            static=args.static,
+            amplitude=args.amplitude,
+            model=loaded["model"],
+        )
+    if args.out is not None:
+        write_probe(report, args.out)
+    if args.json:
+        print(json.dumps(probe_summary(report), indent=2))
+    else:
+        print(format_probe_table(report))
+    return _optional_check(args, kind, loaded)
+
+
+def _cmd_ui(args: argparse.Namespace) -> int:
+    from modeset.ui import run_ui
+
+    return run_ui(host=args.host, port=args.port, workdir=args.workdir)
 
 
 def _cmd_read(args: argparse.Namespace) -> int:
